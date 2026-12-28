@@ -9,8 +9,9 @@ Thiết kế – vận hành: Vũ Nguyễn Tùng Lâm (11A4)
 | Trang | Ai dùng | Ghi chú |
 |---|---|---|
 | `/` | Thí sinh (quét QR) | Nhập họ tên và lớp (khối 6 đến 12). Tối đa 6 bạn. |
-| `/bang.html` | Máy chiếu | Nhập mật khẩu BTC. Rê chuột xuống đáy màn hình (hoặc phím K, nút ⚙ góc phải) để mở bảng điều khiển. |
+| `/bang.html` | Máy chiếu | Nhập mật khẩu BTC. Bấm nút ⚙ góc dưới bên phải (hoặc phím K) để mở bảng điều khiển; bấm ra ngoài để đóng. |
 | `/bang.html#dk` | Kỹ thuật cầm máy khác | Chỉ hiện bảng điều khiển, dùng được trên điện thoại hoặc laptop thứ hai. |
+| `/in-qr.html` | In phiếu QR | 6 phiếu đánh số trên 1 trang A4, hoặc 1 phiếu lớn. Màn chiếu không hiện QR. |
 
 Mật khẩu ban tổ chức mặc định: `091950`. Nên đổi bằng biến môi trường `HSSV_KEY` trên Vercel.
 
@@ -30,7 +31,7 @@ Mật khẩu ban tổ chức mặc định: `091950`. Nên đổi bằng biến 
    - Hoặc dùng lại Upstash đang có: vào **Settings → Environment Variables**, thêm `KV_REST_API_URL` và `KV_REST_API_TOKEN` (lấy ở trang Upstash, mục REST API). Trò chơi dùng khóa có tiền tố `hssv9:` nên không đụng dữ liệu khác.
 4. **Settings → Environment Variables**: thêm `HSSV_KEY` = mật khẩu ban tổ chức.
 5. Tab **Deployments** → bấm **Redeploy** để nhận biến mới.
-6. Mở `https://<ten-project>.vercel.app/bang.html` trên laptop nối máy chiếu. Mã QR tự tạo theo địa chỉ này.
+6. Mở `https://<ten-project>.vercel.app/bang.html` trên laptop nối máy chiếu. Phiếu QR in từ `/in-qr.html` (nút 🖨 In mã QR trong bảng điều khiển) tự lấy địa chỉ này.
 
 Hàm máy chủ đặt ở vùng Singapore (`vercel.json`, `regions: sin1`) cho nhanh từ Việt Nam. Upstash cũng nên chọn Singapore.
 

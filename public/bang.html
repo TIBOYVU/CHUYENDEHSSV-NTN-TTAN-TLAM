@@ -7,7 +7,7 @@
 <link rel="icon" href="/img/logo-ntn.png">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <style>
-:root{--red:#C8102E;--red2:#9E0B1E;--red3:#5A0410;--gold:#F6C453;--gold2:#FFE7A3;--ink:#2a0a10;--font:'Be Vietnam Pro',system-ui,sans-serif;--head:'Playfair Display',Georgia,serif;
+:root{--red:#C8102E;--red2:#9E0B1E;--red3:#5A0410;--gold:#F6C453;--gold2:#FFE7A3;--ink:#2a0a10;--font:'Be Vietnam Pro',system-ui,sans-serif;--head:'Be Vietnam Pro',system-ui,sans-serif;
  --A:linear-gradient(160deg,#ff5a6b,#c8102e);--B:linear-gradient(160deg,#4f9bff,#1846b5);--C:linear-gradient(160deg,#ffc94a,#d98a00);--D:linear-gradient(160deg,#3bd68f,#0e8a52)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#3a020b;font-family:var(--font);color:#fff}
@@ -28,23 +28,23 @@ button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
 .logos .tile{width:92px;height:92px;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.3)}
 .logos .tile img{height:80px;filter:none}
 .ttl .k{font-weight:800;letter-spacing:.24em;font-size:22px;color:var(--gold2)}
-.ttl .t{font-family:var(--head);font-weight:900;font-size:56px;line-height:1.05;text-shadow:0 4px 0 rgba(80,0,10,.5),0 10px 30px rgba(0,0,0,.35)}
+.ttl .t{font-family:var(--head);font-weight:800;font-size:58px;letter-spacing:-.01em;line-height:1.05;text-shadow:0 4px 0 rgba(80,0,10,.5),0 10px 30px rgba(0,0,0,.35)}
 .pill{display:inline-flex;align-items:center;gap:10px;padding:10px 24px;border-radius:999px;font-weight:800;font-size:24px;letter-spacing:.06em}
 .pill.g{background:linear-gradient(180deg,#FFF0B8,#F6C453);color:#5a2d00;box-shadow:0 8px 20px rgba(0,0,0,.25)}
 .pill.w{background:#fff;color:var(--red2)}
 .pill.o{border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.1)}
 .copy{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:17px;color:rgba(255,255,255,.78);letter-spacing:.02em}
 /* sảnh chờ */
-.lob{display:grid;grid-template-columns:1fr 560px;gap:50px;margin-top:34px;height:820px}
-.games{display:flex;gap:20px;margin:18px 0 24px}
+.lob{margin:40px auto 0;width:1640px}
+.games{display:flex;gap:28px;margin:0 0 34px}
 .games div{flex:1;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);border-radius:22px;padding:18px 22px}
-.games b{display:block;font-family:var(--head);font-size:34px;color:var(--gold2)}
-.games span{font-size:20px;opacity:.9;line-height:1.45}
-.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.slot{height:170px;border-radius:24px;border:3px dashed rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:22px;color:rgba(255,255,255,.6);transition:all .5s}
+.games b{display:block;font-family:var(--head);font-weight:800;font-size:36px;color:var(--gold2);margin-bottom:6px}
+.games span{font-size:24px;opacity:.95;line-height:1.5}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.slot{height:200px;border-radius:24px;border:3px dashed rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:22px;color:rgba(255,255,255,.6);transition:all .5s}
 .slot.f{border:0;background:#fff;color:var(--ink);box-shadow:0 16px 34px rgba(0,0,0,.3);animation:pin .6s cubic-bezier(.2,1.5,.4,1)}
 @keyframes pin{from{transform:scale(.4) rotate(-6deg);opacity:0}}
-.slot .n{font-weight:800;font-size:30px;text-align:center;line-height:1.15;padding:0 10px}
+.slot .n{font-weight:800;font-size:36px;text-align:center;line-height:1.15;padding:0 10px}
 .slot .l{font-weight:800;color:#fff;background:var(--red);padding:4px 16px;border-radius:999px;font-size:22px}
 .qr{background:#fff;color:var(--ink);border-radius:32px;padding:34px;text-align:center;box-shadow:0 26px 60px rgba(0,0,0,.4)}
 .qr .box{width:420px;height:420px;margin:10px auto 16px}
@@ -138,9 +138,11 @@ button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
 .win .big{font-family:var(--head);font-weight:900;font-size:120px;line-height:1;color:var(--gold2);text-shadow:0 8px 0 rgba(80,0,10,.6)}
 #cf{position:absolute;inset:0;z-index:40;pointer-events:none}
 /* điều khiển */
-#dock{position:fixed;left:50%;bottom:10px;transform:translate(-50%,calc(100% + 20px));z-index:100;width:min(1500px,96vw);background:rgba(20,4,8,.94);border:1px solid rgba(255,231,163,.4);border-radius:20px;padding:12px 14px;transition:transform .35s;font-size:15px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
-#dock.show,#dock.pin{transform:translate(-50%,0)}
-#gear{position:fixed;right:10px;bottom:10px;z-index:99;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.35);color:rgba(255,255,255,.7);font-size:18px}
+#dock{position:fixed;left:50%;bottom:80px;transform:translate(-50%,calc(100% + 120px));z-index:100;width:min(1500px,96vw);background:rgba(20,4,8,.94);border:1px solid rgba(255,231,163,.4);border-radius:20px;padding:12px 14px;transition:transform .35s;font-size:15px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#dock.pin{transform:translate(-50%,0)}
+#gear{position:fixed;right:16px;bottom:16px;z-index:101;width:52px;height:52px;border-radius:50%;background:rgba(20,4,8,.55);border:1px solid rgba(255,231,163,.35);color:#FFE7A3;font-size:26px;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .3s,background .3s;opacity:.55}
+#gear:hover{opacity:1;background:rgba(20,4,8,.9)}
+body.dockon #gear{transform:rotate(90deg);opacity:1}
 #dock .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}
 #dock .lbl{color:var(--gold2);font-weight:800;margin-right:6px}
 #dock button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:8px 14px;border-radius:10px;font-weight:700;color:#fff}
@@ -172,16 +174,15 @@ body.dk #dkst{display:block}
 <div id="vp"><div id="stage">
  <!-- SẢNH CHỜ -->
  <section class="view" id="v-lobby">
-  <div class="hd"><div class="logos"><div class="tile"><img src="/img/logo-ntn.png" alt=""></div><img src="/img/logo-doan.svg" alt=""></div>
+  <div class="hd" style="justify-content:center;margin-top:20px"><div class="logos"><div class="tile"><img src="/img/logo-ntn.png" alt=""></div><img src="/img/logo-doan.svg" alt=""></div>
    <div class="ttl"><div class="k">TRƯỜNG TH – THCS – THPT NGÔ THỜI NHIỆM</div><div class="t">Ngày hội Học sinh – Sinh viên 9/1</div></div></div>
   <div class="lob">
    <div>
     <div class="games"><div><b>Trò chơi 1 • Tiếp lửa 9/1</b><span>20 câu hỏi, mỗi câu 15 giây. Đúng +10, sai −10. Ngôi sao hy vọng: đúng +20. Chọn 4 bạn điểm cao nhất.</span></div>
      <div><b>Trò chơi 2 • Rung chuông vàng</b><span>Bức ảnh về ngày 9/1 ẩn sau 9 ô. Trả lời sai 1 câu là dừng chân. Đoán đúng bức ảnh là chiến thắng.</span></div></div>
-    <div class="pill w" style="margin-bottom:18px">THÍ SINH ĐÃ VÀO: <span id="pc">0</span>/6</div>
+    <div style="display:flex;align-items:center;gap:20px;margin-bottom:22px"><div class="pill w">THÍ SINH ĐÃ VÀO: <span id="pc">0</span>/6</div><div style="font-size:24px;opacity:.9">Thí sinh quét mã QR trên phiếu được phát, nhập họ tên và lớp.</div></div>
     <div class="slots" id="slots"></div>
    </div>
-   <div class="qr"><b>QUÉT MÃ ĐỂ VÀO THI</b><div class="box" id="qr"></div><div class="u" id="url"></div><div style="margin-top:10px;font-size:20px;color:#7a4a52">Nhập họ tên và lớp (khối 6 – 12)</div></div>
   </div>
  </section>
  <!-- CÂU HỎI TRÒ CHƠI 1 -->
@@ -218,10 +219,9 @@ body.dk #dkst{display:block}
  <div class="copy">© 2027 Trường TH – THCS – THPT Ngô Thời Nhiệm • Giáo viên hướng dẫn: Võ Thành Tân • Thiết kế – vận hành: Vũ Nguyễn Tùng Lâm – 11A4</div>
 </div></div>
 <div id="dkst"></div>
-<div id="dock"></div><button id="gear" title="Bảng điều khiển (phím K)">⚙</button>
+<div id="dock"></div><button id="gear" title="Cài đặt – bảng điều khiển (phím K)">⚙</button>
 <div id="net">Mất kết nối máy chủ, đang thử lại…</div>
 <div id="login"><div class="card"><img src="/img/logo-ntn.png" alt=""><h2>Ban tổ chức</h2><div>Nhập mật khẩu để mở màn chiếu và bảng điều khiển</div><input id="pw" type="password" placeholder="Mật khẩu"><div class="e" id="pe"></div><button id="pb">MỞ MÀN CHIẾU</button></div></div>
-<script src="/js/qrcode.js"></script>
 <script src="/js/common.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -235,8 +235,6 @@ $('pb').onclick=()=>login($('pw').value.trim()).catch(e=>{$('pe').textContent=e.
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('pb').click();};
 if(API.key)login(API.key).catch(()=>{$('login').style.display='flex';});
 // ---- QR ----
-function drawQR(){const url=location.origin+'/';const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});$('url').textContent=url.replace(/^https?:\/\//,'').replace(/\/$/,'');}
-drawQR();
 // ---- tiện ích ----
 const P=id=>D.players.find(p=>p.pid===id)||{name:'?',lop:''};
 const show=id=>{document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));};
@@ -349,7 +347,7 @@ function renderDock(){
  if(hold)return;const st=D.st,ph=st.phase,g=st.g2;let h='';
  const players=D.players;
  h+=`<div class="row"><span class="lbl">Trạng thái:</span><b>${({lobby:'Sảnh chờ',q:'Đang hỏi',rv:'Công bố đáp án',res:'Kết quả trò chơi 1',g2:'Rung chuông vàng – chờ chọn ô',g2q:'Rung chuông vàng – đang hỏi',g2rv:'Rung chuông vàng – kết quả ô',win:'Kết thúc'})[ph]}</b>
-  <span style="flex:1"></span><button data-c="mute">${SFX.muted?'🔇 Bật âm':'🔊 Tắt âm'}</button><button data-c="fs">⛶ Toàn màn hình</button><button data-c="dkpin">📌 Ghim</button><button data-c="reset">↺ Chơi lại (giữ thí sinh)</button><button class="r" data-c="resetAll">🗑 Xóa hết</button></div>`;
+  <span style="flex:1"></span><button data-c="mute">${SFX.muted?'🔇 Bật âm':'🔊 Tắt âm'}</button><button data-c="qr">🖨 In mã QR</button><button data-c="fs">⛶ Toàn màn hình</button><button data-c="dkpin">✕ Đóng</button><button data-c="reset">↺ Chơi lại (giữ thí sinh)</button><button class="r" data-c="resetAll">🗑 Xóa hết</button></div>`;
  if(ph==='lobby'){h+=`<div class="row"><span class="lbl">Thí sinh:</span>${players.map(p=>`<button data-kick="${p.pid}" title="Mời ra">✕ ${esc(p.name)} (${esc(p.lop)})</button>`).join('')||'<i>chưa có</i>'}</div>
   <div class="row"><button class="p" data-c="start" ${players.length?'':'disabled'}>▶ BẮT ĐẦU TRÒ CHƠI 1</button><button data-c="auto">Tự chạy: ${st.auto?'BẬT':'TẮT'}</button></div>`;}
  if(ph==='q'||ph==='rv'){const q=D.q;h+=`<div class="row"><span class="hint">Đáp án: ${LET[q.a]}. ${esc(q.o[q.a])}</span><span style="flex:1"></span>${ph==='q'?'<button class="p" data-c="reveal">Công bố đáp án ngay</button>':`<button class="p" data-c="next">${st.set==='main'&&st.qi<D.total-1?'Câu tiếp ▶':'Xem kết quả ▶'}</button>`}<button data-c="auto">Tự chạy: ${st.auto?'BẬT':'TẮT'}</button><span>Đã chọn: ${(D.answered||[]).length}/${st.set==='tb'?st.tbp.length:players.length}</span></div>`;}
@@ -376,8 +374,9 @@ $('dock').addEventListener('click',async e=>{const b=e.target.closest('button');
  if(b.dataset.img){cmd('img',{id:b.dataset.img});return;}
  if(b.dataset.end!==undefined){if(confirm('Kết thúc trò chơi 2 và mở toàn bộ hình?'))cmd('end',{pid:b.dataset.end||null});return;}
  if(c==='mute'){SFX.toggle();renderDock();return;}
+ if(c==='qr'){window.open('/in-qr.html','_blank');return;}
  if(c==='fs'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});return;}
- if(c==='dkpin'){$('dock').classList.toggle('pin');return;}
+ if(c==='dkpin'){togDock();return;}
  if(c==='reset'&&!confirm('Chơi lại từ đầu, giữ nguyên 6 thí sinh?'))return;
  if(c==='resetAll'&&!confirm('Xóa toàn bộ thí sinh và điểm để bắt đầu mới?'))return;
  if(c==='tb'){const pids=[...document.querySelectorAll('.tbck:checked')].map(x=>x.value);cmd('tb',{pids});return;}
@@ -392,10 +391,10 @@ $('dock').addEventListener('mouseleave',()=>{hold=false;});
 document.addEventListener('change',e=>{if(e.target.matches('#dock input')){hold=true;clearTimeout(window._ht);window._ht=setTimeout(()=>hold=false,8000);}});
 function pickImage(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const ans=prompt('Đáp án của bức ảnh này là gì? (chỉ hiện cho ban tổ chức)')||'';
  const im=new Image();im.onload=()=>{const W=1280,r=Math.min(1,W/im.width);const cv=document.createElement('canvas');cv.width=im.width*r;cv.height=im.height*r;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);let q=.85,d=cv.toDataURL('image/jpeg',q);while(d.length>850000&&q>.4){q-=.1;d=cv.toDataURL('image/jpeg',q);}cmd('upload',{data:d,answer:ans});};im.src=URL.createObjectURL(f);};inp.click();}
-$('gear').onclick=()=>$('dock').classList.toggle('pin');
-let dkT;addEventListener('mousemove',e=>{if(e.clientY>innerHeight-50){$('dock').classList.add('show');clearTimeout(dkT);}});
-$('dock').addEventListener('mouseenter',()=>clearTimeout(dkT));$('dock').addEventListener('mouseleave',()=>{dkT=setTimeout(()=>$('dock').classList.remove('show'),1200);});
-addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='k'||e.key==='K')$('dock').classList.toggle('pin');if(e.key==='f'||e.key==='F')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});if(e.key==='m'||e.key==='M'){SFX.toggle();renderDock();}});
+const togDock=()=>{$('dock').classList.toggle('pin');document.body.classList.toggle('dockon',$('dock').classList.contains('pin'));};
+$('gear').onclick=e=>{e.stopPropagation();togDock();};
+document.addEventListener('click',e=>{if(!DK&&$('dock').classList.contains('pin')&&!e.target.closest('#dock')&&!e.target.closest('#gear'))$('dock').classList.remove('pin');});
+addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='k'||e.key==='K')togDock();if(e.key==='f'||e.key==='F')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});if(e.key==='m'||e.key==='M'){SFX.toggle();renderDock();}});
 </script>
 </body>
 </html>
