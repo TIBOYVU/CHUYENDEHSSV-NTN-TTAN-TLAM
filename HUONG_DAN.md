@@ -59,6 +59,13 @@ Màn hình in ra địa chỉ dạng `http://192.168.x.x:8080/`. Mở `http://lo
 - Mọi thí sinh còn thi đều có nút **Rung chuông vàng** bất cứ lúc nào: nhập đáp án hình → hiện lên màn chiếu, đồng hồ tạm dừng. Kỹ thuật bấm **Đúng** (mở toàn bộ hình, chiến thắng) hoặc **Sai** (thí sinh đó dừng chân).
 - Hình mặc định: chân dung anh hùng Trần Văn Ơn. Có sẵn hình cuộc biểu tình 9/1/1950, hoặc tải ảnh khác ngay trên bảng điều khiển.
 
+## Tạo không khí cho khán giả
+
+- **Ra mắt thí sinh:** ở sảnh chờ bấm **🎤 Ra mắt thí sinh**. Màn chiếu gọi từng bạn (tên, lớp, tiếng trống, vỗ tay), mỗi bạn khoảng 3 giây, cuối cùng hiện cả 6 bạn và chữ "SẴN SÀNG!". Sau đó bấm **▶ Bắt đầu trò chơi 1**.
+- **Sau mỗi câu:** hiện số bạn chọn A, B, C, D; người trả lời đúng nhanh nhất (⚡ và số giây); chuỗi đúng từ 3 câu (🔥); dòng "vượt lên hạng…" khi thứ hạng thay đổi. Cột điểm tự xếp lại theo thứ hạng.
+- **Nhạc nền** (thư mục `public/audio`): nhạc vui ở sảnh chờ và bảng kết quả, nhạc hồi hộp 15 giây mỗi câu, nhạc căng thẳng khi có người rung chuông và lúc chọn ô, nhạc chiến thắng khi kết thúc. Nút **🎵 Nhạc nền** trong bảng điều khiển để tắt/bật riêng nhạc; phím M tắt toàn bộ âm thanh.
+- **Khán giả đoán hình** (trò chơi 2): bấm **👥 Mời khán giả đoán hình** khi các thí sinh bế tắc hoặc đã dừng chân hết. Màn chiếu hiện dòng mời khán giả giơ tay. Khán giả đoán đúng thì bấm **✔ Khán giả đoán đúng – mở hình**, màn chiếu mở toàn bộ ảnh và hiện "KHÁN GIẢ ĐOÁN ĐÚNG!". Nhớ chuẩn bị quà cho khán giả.
+
 ## Sửa câu hỏi
 
 Mở `core/questions.js`, sửa theo mẫu `{ q: 'đề', o: ['A','B','C','D'], a: 1, note: 'giải thích' }` (a: 0 = A, 1 = B, 2 = C, 3 = D). Lưu, `git push` là Vercel tự cập nhật.

@@ -103,14 +103,16 @@ function makeEngine(store) {
     const { players, ans, stars } = await loadAll(st);
     const q = qOf(st.set, st.qi); const k = qkey(st);
     const who = st.set === 'tb' ? st.tbp : Object.keys(players);
-    st.last = {};
+    st.last = {}; st.streak = st.streak || {}; st.fast = null; let best = Infinity;
     for (const id of who) {
       if (!players[id]) continue;
       const a = ans[id]; const star = stars[id] === k;
       const ok = a && a.c === q.a;
       const d = ok ? (star ? 20 : 10) : -10;
       st.sc[id] = (st.sc[id] || 0) + d;
-      st.last[id] = { d, star, c: a ? a.c : null, ok: !!ok };
+      st.streak[id] = ok ? (st.streak[id] || 0) + 1 : 0;
+      st.last[id] = { d, star, c: a ? a.c : null, ok: !!ok, t: a ? a.t : null };
+      if (ok && a.t < best) { best = a.t; st.fast = id; }
     }
     st.phase = 'rv'; st.revealAt = now;
   }
@@ -166,6 +168,7 @@ function makeEngine(store) {
     }
     out.starUsed = Object.keys(stars);
     if (st.phase === 'res' || st.phase === 'rv') { out.rank = ranking(st, players); out.tie = tieInfo(st, players); }
+    if (st.phase === 'rv') { const dist = [0, 0, 0, 0, 0]; Object.values(st.last || {}).forEach(l => { dist[l.c == null ? 4 : l.c]++; }); out.dist = dist; }
     if (st.g2) {
       out.g2q = (st.phase === 'g2q' || st.phase === 'g2rv') ? qOf(st.g2.qset, st.g2.qi) : null;
       out.answered = Object.keys(ans);
@@ -282,6 +285,7 @@ function makeEngine(store) {
       switch (cmd) {
         case 'kick': if (a.pid) await store.run([['HDEL', K.pl, a.pid]]); delete s.sc[a.pid]; break;
         case 'auto': s.auto = !s.auto; break;
+        case 'intro': if (Object.keys(players).length < 1) throw new Error('Chưa có thí sinh.'); s.phase = 'intro'; s.introAt = now; break;
         case 'start': if (Object.keys(players).length < 1) throw new Error('Chưa có thí sinh.'); Object.keys(players).forEach(id => s.sc[id] = s.sc[id] || 0); startQ(s, 'main', 0); break;
         case 'goto': startQ(s, 'main', Math.max(0, Math.min(QS.G1.length - 1, +a.qi || 0))); break;
         case 'reveal':
@@ -332,6 +336,8 @@ function makeEngine(store) {
           else if (s.phase === 'g2' && !g.alive[g.order[g.turn]]) g2NextTurn(g);
           break;
         }
+        case 'aud': if (!s.g2 || s.phase === 'win') throw new Error('Chỉ dùng trong Rung chuông vàng.'); s.g2.aud = !s.g2.aud; break;
+        case 'audok': if (!s.g2) return false; s.g2.aud = false; s.g2.audWin = true; s.g2.winner = null; s.g2.tiles = s.g2.tiles.map(() => 'o'); s.phase = 'win'; s.g2.pause = 0; await store.run([['DEL', K.bell(s.gid)]]); break;
         case 'end': if (s.g2) { s.g2.winner = a.pid && players[a.pid] ? a.pid : null; s.g2.tiles = s.g2.tiles.map(() => 'o'); s.phase = 'win'; } break;
         default: throw new Error('Lệnh không hợp lệ: ' + cmd);
       }

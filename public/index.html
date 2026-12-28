@@ -172,8 +172,8 @@ const ring=(lab,small)=>`<div class="qh"><div class="ring" id="rg"><svg viewBox=
 const opts=(q,locked,sel,ok)=>`<div class="opts ${locked?'locked':''}">${q.o.map((o,i)=>`<button class="op ${LET[i]} ${sel===i?'sel':''}" data-c="${i}"><i>${LET[i]}</i><span>${esc(o)}</span></button>`).join('')}</div>`;
 function render(v){
  const me=v.me,ph=v.phase,g=v.g2;let h='';
- if(ph==='lobby'){
-  h=meBar(me)+`<div class="cen"><div class="pulse">${CLOCK}</div><div class="big">Đã vào phòng thi!</div><div class="muted">Chờ ban tổ chức bắt đầu. Giữ điện thoại mở trang này, không tắt màn hình.</div>
+ if(ph==='lobby'||ph==='intro'){
+  h=meBar(me)+`<div class="cen"><div class="pulse">${CLOCK}</div><div class="big">${ph==='intro'?'Chuẩn bị bắt đầu!':'Đã vào phòng thi!'}</div><div class="muted">Chờ ban tổ chức bắt đầu. Giữ điện thoại mở trang này, không tắt màn hình.</div>
   <div class="rules"><div class="rule"><i class="g">+10</i><span>Trả lời đúng trong 15 giây</span></div><div class="rule"><i class="r">−10</i><span>Trả lời sai hoặc không kịp chọn</span></div><div class="rule"><i class="y">★ +20</i><span>Ngôi sao hy vọng: dùng 1 lần, đúng được nhân đôi, sai vẫn −10</span></div></div></div>`;
  }
  else if((ph==='q'||ph==='rv')&&v.q&&!v.q.inPlay){h=meBar(me)+`<div class="cen"><div class="pulse">${CLOCK}</div><div class="big">Câu hỏi dự phòng</div><div class="muted">Câu này dành cho các bạn đang bằng điểm. Em cùng theo dõi trên màn hình nhé.</div></div>`;}
