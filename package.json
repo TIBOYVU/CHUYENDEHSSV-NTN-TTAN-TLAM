@@ -1,0 +1,8 @@
+{
+  "name": "ngay-hoi-hssv-9-1-ntn",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Trò chơi Ngày hội Học sinh, Sinh viên 9/1 – Trường TH, THCS, THPT Ngô Thời Nhiệm. GV hướng dẫn: Võ Thành Tân. Thiết kế – vận hành: Vũ Nguyễn Tùng Lâm (11A4).",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
