@@ -169,20 +169,23 @@ html,body{width:100%;height:100%;overflow:hidden;background:#2b0209;font-family:
 #ov-win .big{font-weight:800;font-size:110px;line-height:1;color:var(--gold2);text-shadow:0 8px 0 rgba(80,0,10,.6),0 0 40px rgba(0,0,0,.5)}
 #ov-win .who{font-size:56px;background:#fff;color:var(--red2);padding:12px 40px;border-radius:24px}
 #cf{position:absolute;inset:0;z-index:40;pointer-events:none}
-/* ===== KHÁN GIẢ: AI LÀ TRIỆU PHÚ ===== */
-#aud{position:absolute;inset:0;z-index:35;display:none;overflow:hidden;background:radial-gradient(120% 90% at 50% -5%,#2f57e0 0%,#15298f 36%,#091552 68%,#040a26 100%)}
+/* ===== KHÁN GIẢ: AI NHANH TAY ===== */
+#aud{position:absolute;inset:0;z-index:35;display:none;overflow:hidden;background:radial-gradient(120% 95% at 50% -8%,#ff7a3d 0%,#e0287a 28%,#6a1fb0 60%,#1d0742 100%)}
 #aud.show{display:block;animation:vin .6s}
-#aud .rays{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg at 50% 30%,rgba(150,190,255,.07) 0 4deg,transparent 4deg 13deg);animation:spin 120s linear infinite}
+#aud .rays{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg at 50% 30%,rgba(255,225,150,.09) 0 4deg,transparent 4deg 13deg);animation:spin 100s linear infinite}
+#aud .bolt{position:absolute;font-size:120px;opacity:.12;animation:boltf 6s ease-in-out infinite alternate}
+@keyframes boltf{to{transform:translateY(-30px) rotate(12deg);opacity:.22}}
 #aud .av{position:absolute;inset:0;padding:44px 70px 60px;display:none}#aud .av.on{display:block;animation:vin .5s}
-.alogo{width:230px;height:230px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle at 40% 30%,#4a70ff,#0b1a5e 70%);box-shadow:0 0 0 6px rgba(246,196,83,.8),0 0 70px rgba(100,160,255,.8);animation:aglow 2.4s ease-in-out infinite alternate}
-.alogo b{font-size:40px;line-height:1.1;font-weight:800;color:var(--gold2)}
-@keyframes aglow{to{box-shadow:0 0 0 9px rgba(246,196,83,1),0 0 110px rgba(140,190,255,1)}}
+.alogo{width:240px;height:240px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle at 40% 30%,#ffd36b,#ff7a3d 45%,#b0156a 100%);box-shadow:0 0 0 7px #fff,0 0 80px rgba(255,180,90,.9);animation:aglow 1.6s ease-in-out infinite alternate}
+.alogo i{font-style:normal;font-size:64px;line-height:1}
+.alogo b{font-size:40px;line-height:1.05;font-weight:800;color:#fff;text-shadow:0 4px 0 rgba(120,0,50,.5)}
+@keyframes aglow{to{box-shadow:0 0 0 10px #FFE066,0 0 130px rgba(255,210,120,1);transform:scale(1.04)}}
 .alob{display:grid;grid-template-columns:1fr 560px;gap:60px;align-items:center;height:100%}
 .alob h2{font-size:76px;font-weight:800;line-height:1.05;margin-top:26px}.alob h2 em{font-style:normal;color:var(--gold2)}
 .alob ul{list-style:none;margin-top:22px;font-size:28px;line-height:1.65}.alob li::before{content:"◆";color:var(--gold);margin-right:14px}
-.aqr{background:#fff;color:#0b1650;border-radius:34px;padding:30px;text-align:center;box-shadow:0 0 0 6px rgba(246,196,83,.7),0 30px 70px rgba(0,0,0,.5)}
+.aqr{background:#fff;color:#4a0d5e;border-radius:34px;padding:30px;text-align:center;box-shadow:0 0 0 6px rgba(246,196,83,.7),0 30px 70px rgba(0,0,0,.5)}
 .aqr .box{width:440px;height:440px;margin:8px auto 12px}.aqr .box svg{width:100%;height:100%}
-.aqr b{font-size:30px;font-weight:800}.aqr .u{font-size:22px;font-weight:800;word-break:break-all;color:#1d3aa8}
+.aqr b{font-size:30px;font-weight:800}.aqr .u{font-size:22px;font-weight:800;word-break:break-all;color:#c2187a}
 .acount{display:flex;align-items:baseline;gap:18px;margin-top:30px}.acount b{font-size:110px;font-weight:800;color:var(--gold2);line-height:1;text-shadow:0 0 30px rgba(246,196,83,.5)}.acount span{font-size:30px;font-weight:700}
 .ticker{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;max-width:1150px;height:110px;overflow:hidden}
 .ticker div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:8px 18px;font-size:21px;font-weight:700;animation:tin .6s cubic-bezier(.2,1.5,.4,1)}
@@ -190,12 +193,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:#2b0209;font-family:
 .aqt{display:flex;align-items:center;justify-content:space-between;height:120px}
 .alv{font-size:30px;font-weight:800;letter-spacing:.14em;color:var(--gold2)}
 .aring{position:relative;width:130px;height:130px}.aring svg{width:130px;height:130px;transform:rotate(-90deg)}.aring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:58px;font-weight:800}.aring.w b{color:#ffd166;animation:beat .5s infinite alternate}
-.aqbox{position:relative;margin:16px auto 0;width:1720px;min-height:200px;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px 120px;font-size:52px;font-weight:800;line-height:1.3;background:linear-gradient(180deg,#1a35a0,#0a1650);clip-path:polygon(60px 0,calc(100% - 60px) 0,100% 50%,calc(100% - 60px) 100%,60px 100%,0 50%)}
-.aqwrap{filter:drop-shadow(0 0 3px #a9c2ff) drop-shadow(0 0 3px #a9c2ff) drop-shadow(0 0 22px rgba(100,150,255,.6))}
+.aqbox{position:relative;margin:16px auto 0;width:1720px;min-height:200px;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px 120px;font-size:52px;font-weight:800;line-height:1.3;background:linear-gradient(180deg,#4a1a96,#200a52);clip-path:polygon(60px 0,calc(100% - 60px) 0,100% 50%,calc(100% - 60px) 100%,60px 100%,0 50%)}
+.aqwrap{filter:drop-shadow(0 0 3px #ffd36b) drop-shadow(0 0 3px #ffd36b) drop-shadow(0 0 26px rgba(255,170,80,.6))}
 .aopts{display:grid;grid-template-columns:1fr 1fr;gap:26px 40px;width:1720px;margin:34px auto 0}
-.aow{filter:drop-shadow(0 0 2.5px #a9c2ff) drop-shadow(0 0 2.5px #a9c2ff);transition:filter .4s,opacity .5s,transform .5s}
-.aop{position:relative;display:flex;align-items:center;gap:20px;height:116px;padding:0 70px;font-size:40px;font-weight:800;background:linear-gradient(180deg,#1a35a0,#0a1650);clip-path:polygon(44px 0,calc(100% - 44px) 0,100% 50%,calc(100% - 44px) 100%,44px 100%,0 50%);overflow:hidden}
-.aop b{color:var(--gold);font-size:42px}
+.aow{filter:drop-shadow(0 0 2.5px #ffcf70) drop-shadow(0 0 2.5px #ffcf70);transition:filter .4s,opacity .5s,transform .5s}
+.aop{position:relative;display:flex;align-items:center;gap:20px;height:116px;padding:0 70px;font-size:40px;font-weight:800;background:linear-gradient(180deg,#4a1a96,#200a52);clip-path:polygon(44px 0,calc(100% - 44px) 0,100% 50%,calc(100% - 44px) 100%,44px 100%,0 50%);overflow:hidden}
+.aop b{color:#FFE066;font-size:42px}
 .aop .pc2{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,.06));width:0;transition:width 1.4s cubic-bezier(.2,.9,.2,1)}
 .aop .pv2{margin-left:auto;font-size:32px;opacity:0;transition:opacity .5s .8s;position:relative}
 .aopts.rv .aow{opacity:.45}.aopts.rv .aop .pv2{opacity:1}
@@ -203,8 +206,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#2b0209;font-family:
 .aopts.rv .aow.ok .aop{background:linear-gradient(180deg,#38e08f,#0f8a52);animation:okfl .45s 3 alternate}
 @keyframes okfl{from{background:linear-gradient(180deg,#ffb347,#e07b00)}}
 .aprog{width:1720px;margin:40px auto 0;display:flex;align-items:center;gap:24px;font-size:28px;font-weight:800}
-.aprog .tr{flex:1;height:22px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.aprog .tr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7ea0ff,#FFE7A3);transition:width .6s}
-.awin{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 50% 40%,rgba(30,50,160,.6),rgba(4,10,38,.94))}
+.aprog .tr{flex:1;height:22px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.aprog .tr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff7a3d,#FFE066);transition:width .6s}
+.awin{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 50% 40%,rgba(160,30,120,.55),rgba(25,6,55,.95))}
 .awin.show{display:flex;animation:vin .6s}
 .awin .sp{position:absolute;left:50%;top:-30%;width:900px;height:160%;transform:translateX(-50%);background:radial-gradient(ellipse 36% 60% at 50% 55%,rgba(255,240,190,.35),transparent 70%);animation:sway 3.5s ease-in-out infinite alternate}
 .awin .k{font-size:32px;font-weight:800;letter-spacing:.3em;color:var(--gold2);position:relative}
@@ -264,14 +267,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:#2b0209;font-family:
  <div class="audb" id="bwrong" style="animation:none;background:#2a0a10;color:#fff;box-shadow:0 0 0 6px rgba(255,77,97,.7),0 20px 60px rgba(0,0,0,.5)"></div>
  <div class="ov" id="ov-bell"><svg class="bellic" viewBox="0 0 64 64"><defs><radialGradient id="bg1" cx=".4" cy=".3"><stop offset="0" stop-color="#FFF6CF"/><stop offset=".55" stop-color="#F6C453"/><stop offset="1" stop-color="#B9771C"/></radialGradient></defs><path fill="url(#bg1)" d="M32 6a4 4 0 0 1 4 4v2.4c8.7 1.8 14 9.3 14 18.6v9l5 7v3H9v-3l5-7v-9c0-9.3 5.3-16.8 14-18.6V10a4 4 0 0 1 4-4zm-7 46h14a7 7 0 0 1-14 0z"/></svg><div class="who" id="bwho"></div><div class="txt" id="btxt"></div><div style="font-size:26px;opacity:.85">Ban tổ chức đang xác nhận đáp án…</div></div>
  <div class="ov" id="ov-win"><div class="big" id="wbig"></div><div class="who" id="wwho"></div></div>
- <div id="aud"><div class="rays"></div>
-  <div class="av" id="a-lobby"><div class="alob"><div><div class="alogo"><b>AI LÀ<br>TRIỆU PHÚ</b></div><h2>Khán giả cùng chơi<br><em>Đúng nhanh nhất – nhận quà!</em></h2><ul id="arules"></ul><div class="acount"><b id="anp">0</b><span>người đang tham gia</span></div><div class="ticker" id="atick"></div></div>
+ <div id="aud"><div class="rays"></div><span class="bolt" style="left:4%;top:60%">⚡</span><span class="bolt" style="right:5%;top:8%;animation-delay:-2s">⚡</span><span class="bolt" style="left:46%;bottom:2%;animation-delay:-4s">⚡</span>
+  <div class="av" id="a-lobby"><div class="alob"><div><div class="alogo"><i>⚡</i><b>AI<br>NHANH TAY</b></div><h2>Khán giả cùng chơi<br><em>Đúng nhanh nhất – nhận quà!</em></h2><ul id="arules"></ul><div class="acount"><b id="anp">0</b><span>người đang tham gia</span></div><div class="ticker" id="atick"></div></div>
    <div class="aqr"><b>QUÉT MÃ ĐỂ CHƠI</b><div class="box" id="aqr"></div><div class="u" id="aurl"></div><div style="margin-top:8px;font-size:19px;color:#46507a">Nhập họ tên thật (có dấu) và lớp</div></div></div></div>
   <div class="av" id="a-q"><div class="aqt"><span class="alv" id="alv">LƯỢT 1/5</span><div class="aring" id="aring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,.18)" stroke-width="9" fill="none"/><circle id="aarc" cx="50" cy="50" r="44" stroke="#FFE7A3" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="276.5"/></svg><b id="anum">20</b></div></div>
    <div class="aqwrap"><div class="aqbox" id="aqtext"></div></div><div class="aopts" id="aopts"></div>
    <div class="aprog"><span id="aanst">0 người đã trả lời</span><div class="tr"><i id="aantr"></i></div></div>
    <div class="awin" id="awin"><div class="sp"></div><div class="k" id="awk">NGƯỜI ĐÚNG NHANH NHẤT</div><div class="card"><div class="nm" id="awn"></div><div class="lp" id="awl"></div><div class="tt" id="awt"></div></div><div class="gift" id="awg">🎁 MỜI BAN TỔ CHỨC TRAO QUÀ!</div><div class="others" id="awo"></div></div></div>
-  <div class="av aend" id="a-end"><div class="k">AI LÀ TRIỆU PHÚ • KHÁN GIẢ</div><h2>Những người nhận quà</h2><div class="alist" id="alist"></div></div>
+  <div class="av aend" id="a-end"><div class="k">⚡ AI NHANH TAY • KHÁN GIẢ</div><h2>Những người nhận quà</h2><div class="alist" id="alist"></div></div>
  </div>
  <canvas id="cf" width="1920" height="1080"></canvas>
  <div class="copy">© 2027 Trường TH – THCS – THPT Ngô Thời Nhiệm • Giáo viên hướng dẫn: Võ Thành Tân • Thiết kế – vận hành: Vũ Nguyễn Tùng Lâm – 11A4</div>

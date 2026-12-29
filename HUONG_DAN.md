@@ -11,7 +11,7 @@ Thiết kế – vận hành: Vũ Nguyễn Tùng Lâm (11A4)
 | `/` | Thí sinh (quét QR) | Nhập họ tên và lớp (khối 6 đến 12). Tối đa 6 bạn. |
 | `/bang.html` | Máy chiếu | Chỉ hiển thị, không có nút điều khiển. Nhập mật khẩu BTC, phím F để toàn màn hình. |
 | `/dieu-khien.html` | Kỹ thuật | Bảng điều khiển: mọi thao tác bấm ở đây (laptop thứ hai, máy tính bảng hoặc điện thoại). Phím Space bấm nút chính. |
-| `/khan-gia.html` | Khán giả (quét QR trên màn chiếu) | Trò chơi Ai là triệu phú cho khán giả, khoảng 200 người. |
+| `/khan-gia.html` | Khán giả (quét QR trên màn chiếu) | Trò chơi Ai nhanh tay cho khán giả, khoảng 200 người. |
 | `/in-qr.html` | In phiếu QR | 6 phiếu đánh số trên 1 trang A4, hoặc 1 phiếu lớn. Màn chiếu không hiện QR. |
 
 Mật khẩu ban tổ chức mặc định: `091950`. Nên đổi bằng biến môi trường `HSSV_KEY` trên Vercel.
@@ -63,10 +63,10 @@ Màn hình in ra địa chỉ dạng `http://192.168.x.x:8080/`. Mở `http://lo
 - Thí sinh bấm chuông đoán hình bất cứ lúc nào: kỹ thuật bấm **Đúng** (mở toàn bộ hình, chiến thắng) hoặc **Sai** (bạn đó hết quyền đoán hình nhưng vẫn trả lời câu hỏi lấy điểm).
 - Hình hiển thị trọn khung, nền mờ phía sau. Hình mặc định: chân dung anh hùng Trần Văn Ơn; có sẵn hình cuộc biểu tình 9/1/1950, hoặc tải ảnh khác trên bảng điều khiển.
 
-## Khán giả: Ai là triệu phú (5 lượt)
+## Khán giả: Ai nhanh tay (5 lượt)
 
-1. Trên bảng điều khiển chọn tab **👥 Khán giả – Ai là triệu phú**. Dán bộ 5 câu hỏi theo mẫu (Câu 1: …, A. … B. … C. … D. …, Đáp án: X) rồi bấm **Lưu bộ câu hỏi**. Chỉnh thời gian mỗi câu (mặc định 20 giây).
-2. Bấm **📲 Mở trò chơi khán giả**: màn chiếu chuyển sang giao diện Ai là triệu phú với mã QR lớn (trang `/khan-gia.html`), số người tham gia tăng dần và tên người vừa vào.
+1. Trên bảng điều khiển chọn tab **⚡ Khán giả – Ai nhanh tay**. Dán bộ 5 câu hỏi theo mẫu (Câu 1: …, A. … B. … C. … D. …, Đáp án: X) rồi bấm **Lưu bộ câu hỏi**. Chỉnh thời gian mỗi câu (mặc định 20 giây).
+2. Bấm **📲 Mở trò chơi khán giả**: màn chiếu chuyển sang giao diện Ai nhanh tay (nền cam – hồng – tím) với mã QR lớn (trang `/khan-gia.html`), số người tham gia tăng dần và tên người vừa vào.
 3. Khán giả nhập **họ tên thật có dấu** và lớp (giáo viên ghi GV). Hệ thống chặn biệt danh: họ phải là họ Việt có dấu, mỗi chữ phải là chữ tiếng Việt, không số, không ký hiệu; mỗi họ tên + lớp chỉ đăng ký 1 lần.
 4. **Bắt đầu lượt 1** → câu hỏi hiện trên màn chiếu và điện thoại, đếm ngược, đếm số người đã trả lời.
 5. **Đưa ra kết quả** → hiện đáp án đúng, phần trăm chọn từng đáp án; khoảng 4 giây sau màn chiếu hiện **người đúng nhanh nhất** (tên, lớp, số giây), dòng "MỜI BAN TỔ CHỨC TRAO QUÀ!", pháo giấy, và 4 người nhanh tiếp theo. Điện thoại người thắng hiện "BẠN ĐÚNG NHANH NHẤT! Mời lên sân khấu nhận quà".

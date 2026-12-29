@@ -79,9 +79,9 @@ textarea{width:100%;min-height:220px;font:inherit;font-size:14px;line-height:1.5
 </head>
 <body>
 <header><img src="/img/logo-ntn.png" alt=""><div class="t"><b>BẢNG ĐIỀU KHIỂN</b><span>Ngày hội HSSV 9/1 • Ngô Thời Nhiệm</span></div><span class="chip" id="chip">…</span><span class="sp"></span>
- <a class="hb" href="/bang.html" target="_blank">🖥 Mở màn chiếu</a><a class="hb" href="/in-qr.html" target="_blank">🖨 In mã QR</a><button class="hb" id="mus">🎵 Nhạc</button></header>
+ <a class="hb" href="/bang.html" target="_blank">🖥 Mở màn chiếu</a><a class="hb" href="/in-qr.html" target="_blank">🖨 In mã QR</a><button class="hb" id="mus">🎵 Nhạc</button><button class="hb" id="aexit" style="display:none;background:#c8102e;border-color:#ff8a96">✕ Thoát Ai nhanh tay</button></header>
 <main>
- <section class="card"><div class="row" style="margin-bottom:14px"><button class="sm" id="tabA">🎤 Thí sinh (Trạm 1 – 2)</button><button class="sm" id="tabB">👥 Khán giả – Ai là triệu phú</button></div><h3>ĐIỀU KHIỂN</h3><div id="ctl"></div>
+ <section class="card"><div class="row" style="margin-bottom:14px"><button class="sm" id="tabA">🎤 Thí sinh (Trạm 1 – 2)</button><button class="sm" id="tabB">⚡ Khán giả – Ai nhanh tay</button></div><h3>ĐIỀU KHIỂN</h3><div id="ctl"></div>
   <div class="danger row"><button class="sm" data-c="reset">↺ Chơi lại (giữ thí sinh)</button><button class="sm red" data-c="resetAll">🗑 Xóa hết thí sinh</button></div></section>
  <section style="display:grid;gap:18px;align-content:start">
   <div class="card"><h3>MÀN CHIẾU TRỰC TIẾP <span style="flex:1"></span><button class="sm" id="pvt">Ẩn</button></h3><div id="pvw" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)"><iframe id="pv" title="Màn chiếu" style="position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none"></iframe></div><div class="hint">Xem đúng những gì khán giả đang thấy (không phát âm thanh).</div></div>
@@ -113,7 +113,7 @@ const qsText=qs=>qs.map((q,i)=>`Câu ${i+1}: ${q.q}\n${q.o.map((o,k)=>'ABCD'[k]+
 function renderAudCtl(){const A=D.aud,st=A.st,ph=st.phase,qs=A.qs;let h='';primary=null;
  $('chip').textContent='Khán giả: '+(APH[ph]||ph);
  const top=(st.top||[]);
- if(ph==='off'){h=`<div class="phase">Ai là triệu phú – khán giả<small>${qs.length} lượt • ${Math.round(st.qtime/1000)} giây/câu • mỗi lượt quà cho người đúng nhanh nhất</small></div><div class="acts"><button class="big gold" data-c="aopen">📲 Mở trò chơi khán giả (hiện QR lên màn chiếu)</button></div>`;}
+ if(ph==='off'){h=`<div class="phase">⚡ Ai nhanh tay – khán giả<small>${qs.length} lượt • ${Math.round(st.qtime/1000)} giây/câu • mỗi lượt quà cho người đúng nhanh nhất</small></div><div class="acts"><button class="big gold" data-c="aopen">📲 Mở trò chơi khán giả (hiện QR lên màn chiếu)</button></div>`;}
  else if(ph==='lobby'){h=`<div class="phase">${A.nPlayers} khán giả đã vào<small>Màn chiếu đang hiện mã QR /khan-gia.html</small></div><div class="acts"><button class="big" data-c="astart" ${qs.length?'':'disabled'}>▶ Bắt đầu lượt 1 <kbd>Space</kbd></button><button class="big ghost" data-c="aoff">↩ Về chương trình chính (ẩn khán giả)</button></div>
   <div class="lbl">VỪA VÀO</div><div class="row">${(A.recent||[]).slice(0,10).map(r=>`<span class="sm">${esc(r.name)} • ${esc(r.lop)}</span>`).join('')||'<span class="note">Chưa có</span>'}</div>`;primary='astart';}
  else if(ph==='q'){h=`<div class="phase">Lượt ${st.qi+1}/${qs.length}<small>Đã trả lời: <b style="color:#fff">${A.nAns||0}/${A.nPlayers}</b></small></div><div class="timer"><div class="n" id="tn2">20</div><div class="b"><i id="tb2"></i></div></div><div class="acts"><button class="big green" data-c="areveal">✅ Đưa ra kết quả <kbd>Space</kbd></button><button class="big ghost" data-c="aredo">↺ Làm lại lượt này</button></div>`;primary='areveal';}
@@ -132,6 +132,7 @@ function renderAudCtl(){const A=D.aud,st=A.st,ph=st.phase,qs=A.qs;let h='';prima
 function render(force){
  if(!force&&Date.now()<hold)return;
  $('tabA').classList.toggle('tabon',TAB==='A');$('tabB').classList.toggle('tabon',TAB==='B');
+ const aon=D.aud&&D.aud.st.phase!=='off';$('aexit').style.display=aon?'':'none';
  if(TAB==='B'&&D.aud){renderAudCtl();return;}
  const st=D.st,ph=st.phase,g=st.g2,ps=D.players;$('chip').textContent=PH[ph]||ph;$('mus').textContent=st.music===false?'🔇 Nhạc: TẮT':'🎵 Nhạc: BẬT';
  let h='',q=null;primary=null;
@@ -179,7 +180,8 @@ function render(force){
   return `<div class="p ${out?'out':''}">${mascot(p.khoi,42)}<div class="n"><b>${esc(p.name)}</b><span>Lớp ${esc(p.lop)}${g&&(g.bellOut||{})[p.pid]?' • hết quyền đoán':''} ${star}${(st.streak||{})[p.pid]>=3?' 🔥'+st.streak[p.pid]:''}</span></div><div class="ch ${cls}">${ch}</div><div class="s">${sc}</div>${ph==='lobby'?`<button class="x" data-kick="${p.pid}" title="Mời ra">✕</button>`:''}</div>`;}).join('')||'<div class="note">Chưa có thí sinh.</div>';
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='pb')return;
- if(b.id==='tabA'){setTab('A');return;}if(b.id==='tabB'){setTab('B');return;}
+ if(b.id==='aexit'){cmd('aoff').then(()=>{setTab('A');toast('Đã thoát Ai nhanh tay – màn chiếu về chương trình chính');});return;}
+ if(b.id==='tabA'){if(D&&D.aud&&D.aud.st.phase!=='off'){cmd('aoff').then(()=>toast('Đã thoát Ai nhanh tay – màn chiếu về chương trình chính'));}setTab('A');return;}if(b.id==='tabB'){setTab('B');return;}
  if(b.dataset.c==='atime'){cmd('atime',{sec:+$('asec').value});return;}
  if(b.dataset.c==='aqs'){cmd('aqs',{text:$('aqs').value}).then(()=>toast('Đã lưu bộ câu hỏi'));return;}
  if(b.dataset.c==='aqsSample'&&!confirm('Thay bằng bộ câu hỏi mẫu?'))return;

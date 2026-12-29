@@ -1,4 +1,4 @@
-// Trò chơi khán giả "Ai là triệu phú" – 5 lượt, mỗi lượt 1 câu, quà cho người đúng nhanh nhất.
+// Trò chơi khán giả "Ai nhanh tay" – 5 lượt, mỗi lượt 1 câu, quà cho người đúng nhanh nhất.
 // Thiết kế cho khoảng 200 người chơi: điện thoại khán giả đọc trạng thái chung (được CDN của Vercel lưu đệm 1 giây),
 // chỉ ghi vào Redis khi vào thi và khi chọn đáp án.
 const crypto = require('crypto');
