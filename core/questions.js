@@ -52,10 +52,10 @@ const G2_TB = [
 ];
 
 // ===== HÌNH ẢNH Ô CHỮ (trò chơi 2) =====
-// file: đặt trong thư mục public/img ; answer: đáp án để kỹ thuật đối chiếu.
+// file: ảnh đặt trong public/img/g2 (tên file ngẫu nhiên để thí sinh khó đoán) ; answer: đáp án để kỹ thuật đối chiếu.
 const IMAGES = [
-  { id: 'tvon', file: '/img/hinh-tran-van-on.jpg', answer: 'Anh hùng liệt sĩ Trần Văn Ơn' },
-  { id: 'bieutinh', file: '/img/hinh-bieu-tinh-9-1.jpg', answer: 'Cuộc biểu tình của học sinh, sinh viên ngày 9/1/1950' },
+  { id: 'tvon', file: '/img/g2/d2641a445ff1.jpg', answer: 'Anh hùng liệt sĩ Trần Văn Ơn' },
+  { id: 'bieutinh', file: '/img/g2/f98ea6f344a0.jpg', answer: 'Cuộc biểu tình của học sinh, sinh viên ngày 9/1/1950' },
 ];
 
 module.exports = { G1, G1_TB, G2, G2_TB, IMAGES };

@@ -52,6 +52,7 @@ main{flex:1;padding:14px 16px 10px;display:flex;flex-direction:column;position:r
 .err{color:var(--red);font-size:13.5px;font-weight:700;margin-top:10px;min-height:19px}
 /* thanh thông tin */
 .me{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:8px 8px 8px 10px;margin-bottom:12px}
+.mascot{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;flex:none;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.25)}
 .av{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;color:var(--red2);background:linear-gradient(160deg,#fff,#ffe2e6)}
 .me .n{flex:1;min-width:0;line-height:1.2}
 .me .n b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -167,25 +168,25 @@ function joinView(err){
  const go=document.getElementById('go');go.onclick=async()=>{SFX.unlock();go.disabled=true;try{const r=await API.post({act:'join',name:document.getElementById('nm').value,lop:lp.value});ME=r;localStorage.setItem('hssv9_me',JSON.stringify(r));lastKey='';poll(true);}catch(e){document.getElementById('er').textContent=e.message;go.disabled=false;}};
 }
 async function act(b){if(busy)return;busy=true;try{await API.post(Object.assign({pid:ME.pid,tok:ME.tok},b));await poll(true);}catch(e){toast(e.message);}finally{busy=false;}}
-const meBar=me=>`<div class="me"><div class="av">${esc(ini(me.name))}</div><div class="n"><b>${esc(me.name)}</b><span>Lớp ${esc(me.lop)}${me.n>1&&me.rank?' • Hạng '+me.rank+'/'+me.n:''}</span></div><div class="pts"><b>${me.sc}</b><span>ĐIỂM</span></div></div>`;
+const meBar=me=>`<div class="me">${mascot(me.khoi,42)}<div class="n"><b>${esc(me.name)}</b><span>Lớp ${esc(me.lop)}${me.n>1&&me.rank?' • Hạng '+me.rank+'/'+me.n:''}</span></div><div class="pts"><b>${me.sc}</b><span>ĐIỂM</span></div></div>`;
 const ring=(lab,small)=>`<div class="qh"><div class="ring" id="rg"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,.2)" stroke-width="10" fill="none"/><circle id="arc" cx="50" cy="50" r="42" stroke="#FFE7A3" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="263.9"/></svg><b id="sec">15</b></div><div class="lab"><small>${small}</small><b>${lab}</b></div></div>`;
 const opts=(q,locked,sel,ok)=>`<div class="opts ${locked?'locked':''}">${q.o.map((o,i)=>`<button class="op ${LET[i]} ${sel===i?'sel':''}" data-c="${i}"><i>${LET[i]}</i><span>${esc(o)}</span></button>`).join('')}</div>`;
 function render(v){
  const me=v.me,ph=v.phase,g=v.g2;let h='';
  if(ph==='lobby'||ph==='intro'){
   h=meBar(me)+`<div class="cen"><div class="pulse">${CLOCK}</div><div class="big">${ph==='intro'?'Chuẩn bị bắt đầu!':'Đã vào phòng thi!'}</div><div class="muted">Chờ ban tổ chức bắt đầu. Giữ điện thoại mở trang này, không tắt màn hình.</div>
-  <div class="rules"><div class="rule"><i class="g">+10</i><span>Trả lời đúng trong 15 giây</span></div><div class="rule"><i class="r">−10</i><span>Trả lời sai hoặc không kịp chọn</span></div><div class="rule"><i class="y">★ +20</i><span>Ngôi sao hy vọng: dùng 1 lần, đúng được nhân đôi, sai vẫn −10</span></div></div></div>`;
+  <div class="rules"><div class="rule"><i class="g">+10</i><span>Trả lời đúng trong 15 giây</span></div><div class="rule"><i style="background:rgba(255,255,255,.25)">0</i><span>Trả lời sai không bị trừ điểm</span></div><div class="rule"><i class="y">★ +20</i><span>Ngôi sao hy vọng (1 lần): đúng +20, sai <b>−10</b></span></div></div></div>`;
  }
  else if((ph==='q'||ph==='rv')&&v.q&&!v.q.inPlay){h=meBar(me)+`<div class="cen"><div class="pulse">${CLOCK}</div><div class="big">Câu hỏi dự phòng</div><div class="muted">Câu này dành cho các bạn đang bằng điểm. Em cùng theo dõi trên màn hình nhé.</div></div>`;}
  else if(ph==='q'){
   const q=v.q,locked=v.myAns!=null;
   h=ring(`Câu ${q.n}/${q.total}`,q.set==='tb'?'CÂU HỎI DỰ PHÒNG':'TRÒ CHƠI 1 • TIẾP LỬA 9/1')+`<div class="qt">${esc(q.text)}</div>${opts(q,locked,v.myAns)}
-  <button class="star ${v.starHere?'on':''} ${me.starUsed&&!v.starHere?'used':''}" id="st"><span class="ic">${STAR}</span><span><b>${v.starHere?'Đã bật ngôi sao ×2':me.starUsed?'Đã dùng ngôi sao hy vọng':'Ngôi sao hy vọng ×2'}</b><small>${v.starHere?'Đúng +20 • Sai −10':me.starUsed?'Mỗi bạn chỉ dùng 1 lần':'Bấm trước khi chọn đáp án • dùng 1 lần'}</small></span></button>
-  ${locked?`<div class="wait">Đã chọn <b>${LET[v.myAns]}</b> • chờ công bố đáp án…</div>`:''}`;
+  <button class="star ${v.starHere?'on':''} ${me.starUsed&&!v.starHere?'used':''}" id="st"><span class="ic">${STAR}</span><span><b>${v.starHere?'Đã bật ngôi sao ×2':me.starUsed?'Đã dùng ngôi sao hy vọng':'Ngôi sao hy vọng ×2'}</b><small>${v.starHere?'Đúng +20 • Sai −10':me.starUsed?'Mỗi bạn chỉ dùng 1 lần':'Chắc chắn đúng thì bật: đúng +20, sai −10'}</small></span></button>
+  ${locked?`<div class="wait">Đã chọn <b>${LET[v.myAns]}</b> • chờ ban tổ chức công bố đáp án…</div>`:''}`;
  }
  else if(ph==='rv'){
   const l=v.last,ok=l&&l.ok;
-  h=meBar(me)+`<div class="cen"><div class="res ${ok?'ok':'no'}"><div class="h">${ok?'CHÍNH XÁC':(l&&l.c!=null?'CHƯA ĐÚNG':'KHÔNG KỊP CHỌN')}${l&&l.star?' • ★ NGÔI SAO':''}</div><div class="d">${l?(l.d>0?'+':'')+l.d:'0'}</div><div class="a">Đáp án: <b>${LET[v.correct]}. ${esc(v.q.o[v.correct])}</b></div></div>
+  h=meBar(me)+`<div class="cen"><div class="res ${ok?'ok':'no'}" style="${!ok&&l&&l.d===0?'background:linear-gradient(160deg,#8a5a62,#4a1a24)':''}"><div class="h">${ok?'CHÍNH XÁC':(l&&l.c!=null?'CHƯA ĐÚNG':'KHÔNG KỊP CHỌN')}${l&&l.star?' • ★ NGÔI SAO':''}</div><div class="d">${l?(l.d>0?'+':'')+l.d:'0'}</div><div class="a">Đáp án: <b>${LET[v.correct]}. ${esc(v.q.o[v.correct])}</b></div></div>
   <div class="rk"><div><b>${me.sc}</b><span>TỔNG ĐIỂM</span></div><div><b>${me.rank}/${me.n}</b><span>XẾP HẠNG</span></div></div></div>`;
  }
  else if(ph==='res'){

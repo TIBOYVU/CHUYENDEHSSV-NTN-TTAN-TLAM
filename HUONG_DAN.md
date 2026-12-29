@@ -9,8 +9,8 @@ Thiết kế – vận hành: Vũ Nguyễn Tùng Lâm (11A4)
 | Trang | Ai dùng | Ghi chú |
 |---|---|---|
 | `/` | Thí sinh (quét QR) | Nhập họ tên và lớp (khối 6 đến 12). Tối đa 6 bạn. |
-| `/bang.html` | Máy chiếu | Nhập mật khẩu BTC. Bấm nút ⚙ góc dưới bên phải (hoặc phím K) để mở bảng điều khiển; bấm ra ngoài để đóng. |
-| `/bang.html#dk` | Kỹ thuật cầm máy khác | Chỉ hiện bảng điều khiển, dùng được trên điện thoại hoặc laptop thứ hai. |
+| `/bang.html` | Máy chiếu | Chỉ hiển thị, không có nút điều khiển. Nhập mật khẩu BTC, phím F để toàn màn hình. |
+| `/dieu-khien.html` | Kỹ thuật | Bảng điều khiển: mọi thao tác bấm ở đây (laptop thứ hai, máy tính bảng hoặc điện thoại). Phím Space bấm nút chính. |
 | `/in-qr.html` | In phiếu QR | 6 phiếu đánh số trên 1 trang A4, hoặc 1 phiếu lớn. Màn chiếu không hiện QR. |
 
 Mật khẩu ban tổ chức mặc định: `091950`. Nên đổi bằng biến môi trường `HSSV_KEY` trên Vercel.
@@ -46,24 +46,27 @@ Màn hình in ra địa chỉ dạng `http://192.168.x.x:8080/`. Mở `http://lo
 ## Luật đã cài
 
 **Trò chơi 1 – Tiếp lửa 9/1**
-- 20 câu, mỗi câu 15 giây (đọc đề và chọn).
-- Đúng +10; sai hoặc không chọn −10.
-- Ngôi sao hy vọng: mỗi thí sinh dùng 1 lần trong cả 20 câu và 3 câu dự phòng. Đúng +20, sai hoặc không chọn −10. Màn chiếu hiện "Học sinh … lớp … đã dùng ngôi sao hy vọng cho câu hỏi này".
-- Hết giờ máy chủ tự công bố đáp án; chế độ **Tự chạy** tự sang câu sau 6 giây (tắt được).
-- Sau câu 20: lấy 4 bạn điểm cao nhất. Nếu bằng điểm ở ranh giới, màn chiếu báo và kỹ thuật tick chọn lớp được làm câu dự phòng (tối đa 3 câu). Có thể chốt danh sách thủ công.
+- 20 câu, mỗi câu 15 giây. Hết giờ màn chiếu hiện "HẾT GIỜ" và đứng chờ.
+- Kỹ thuật bấm **Đưa ra kết quả**: ai đúng có dấu ✓ xanh, ai sai có dấu ✕ đỏ trên biểu tượng.
+- Đúng +10; sai hoặc không chọn: không bị trừ điểm.
+- Ngôi sao hy vọng (mỗi bạn 1 lần cho cả 20 câu và 3 câu dự phòng): đúng +20, sai hoặc không chọn −10. Màn chiếu hiện "Học sinh … lớp … đã dùng ngôi sao hy vọng cho câu hỏi này".
+- Không tự sang câu: kỹ thuật bấm **Câu tiếp theo**.
+- Bảng điểm chỉ hiện khi kỹ thuật bấm **📊 Hiện bảng điểm lên màn chiếu** (bấm lại để ẩn).
+- Mỗi khối có một biểu tượng: 6 🐣, 7 🐰, 8 🦊, 9 🐼, 10 🐬, 11 🦁, 12 🦅 (sửa trong `public/js/common.js`). Biểu tượng sáng lên khi thí sinh đã chọn đáp án.
+- Sau câu 20 lấy 4 bạn điểm cao nhất. Bằng điểm ở ranh giới: tick lớp được làm câu dự phòng (tối đa 3 câu), hoặc chốt danh sách thủ công.
 
 **Trò chơi 2 – Rung chuông vàng**
 - 4 bạn chơi theo thứ tự khối thấp đến cao.
-- Đến lượt ai, thí sinh nói số ô, kỹ thuật bấm ô đó; câu hỏi hiện trên màn chiếu và điện thoại người đó (15 giây).
+- Đến lượt ai, thí sinh nói số ô, kỹ thuật bấm ô đó trên bảng điều khiển; câu hỏi hiện trên màn chiếu và điện thoại người đó (15 giây). Kỹ thuật bấm **Đưa ra kết quả** để chấm.
 - Đúng: mở ô. Sai hoặc hết giờ: dừng chân, ô giữ nguyên (chọn lại ô đó sẽ dùng câu dự phòng).
 - Mọi thí sinh còn thi đều có nút **Rung chuông vàng** bất cứ lúc nào: nhập đáp án hình → hiện lên màn chiếu, đồng hồ tạm dừng. Kỹ thuật bấm **Đúng** (mở toàn bộ hình, chiến thắng) hoặc **Sai** (thí sinh đó dừng chân).
-- Hình mặc định: chân dung anh hùng Trần Văn Ơn. Có sẵn hình cuộc biểu tình 9/1/1950, hoặc tải ảnh khác ngay trên bảng điều khiển.
+- Hình hiển thị trọn khung (không bị cắt), nền mờ phía sau. Hình mặc định: chân dung anh hùng Trần Văn Ơn. Có sẵn hình cuộc biểu tình 9/1/1950, hoặc tải ảnh khác ngay trên bảng điều khiển.
 
 ## Tạo không khí cho khán giả
 
 - **Ra mắt thí sinh:** ở sảnh chờ bấm **🎤 Ra mắt thí sinh**. Màn chiếu gọi từng bạn (tên, lớp, tiếng trống, vỗ tay), mỗi bạn khoảng 3 giây, cuối cùng hiện cả 6 bạn và chữ "SẴN SÀNG!". Sau đó bấm **▶ Bắt đầu trò chơi 1**.
-- **Sau mỗi câu:** hiện số bạn chọn A, B, C, D; người trả lời đúng nhanh nhất (⚡ và số giây); chuỗi đúng từ 3 câu (🔥); dòng "vượt lên hạng…" khi thứ hạng thay đổi. Cột điểm tự xếp lại theo thứ hạng.
-- **Nhạc nền** (thư mục `public/audio`): nhạc vui ở sảnh chờ và bảng kết quả, nhạc hồi hộp 15 giây mỗi câu, nhạc căng thẳng khi có người rung chuông và lúc chọn ô, nhạc chiến thắng khi kết thúc. Nút **🎵 Nhạc nền** trong bảng điều khiển để tắt/bật riêng nhạc; phím M tắt toàn bộ âm thanh.
+- **Sau mỗi câu:** hiện số bạn chọn A, B, C, D và người trả lời đúng nhanh nhất (⚡ và số giây). Bảng điểm có chuỗi đúng từ 3 câu (🔥) và tự xếp lại theo thứ hạng.
+- **Nhạc nền** (thư mục `public/audio`): nhạc vui ở sảnh chờ và bảng kết quả, nhạc hồi hộp 15 giây mỗi câu, nhạc căng thẳng khi có người rung chuông và lúc chọn ô, nhạc chiến thắng khi kết thúc. Nút **🎵 Nhạc** trên bảng điều khiển để tắt/bật nhạc ở màn chiếu.
 - **Khán giả đoán hình** (trò chơi 2): bấm **👥 Mời khán giả đoán hình** khi các thí sinh bế tắc hoặc đã dừng chân hết. Màn chiếu hiện dòng mời khán giả giơ tay. Khán giả đoán đúng thì bấm **✔ Khán giả đoán đúng – mở hình**, màn chiếu mở toàn bộ ảnh và hiện "KHÁN GIẢ ĐOÁN ĐÚNG!". Nhớ chuẩn bị quà cho khán giả.
 
 ## Sửa câu hỏi

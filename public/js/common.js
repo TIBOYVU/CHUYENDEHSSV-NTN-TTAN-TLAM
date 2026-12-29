@@ -43,3 +43,16 @@ window.SFX = (() => {
     applause(sec = 3) { if (!on()) return; for (let i = 0; i < sec * 110; i++) { const t = Math.random() * sec, env = Math.min(1, t / .5) * Math.min(1, (sec - t) / 1.2); noise(t, .03 + Math.random() * .03, .08 * env + .01, 1500 + Math.random() * 2500, 1.5); } },
   };
 })();
+
+// Biểu tượng (nhân vật) đại diện cho từng khối lớp
+window.KHOI = {
+  6: { e: '🐣', c1: '#FFD54F', c2: '#F59E0B', n: 'Gà con' },
+  7: { e: '🐰', c1: '#F9A8D4', c2: '#DB2777', n: 'Thỏ ngọc' },
+  8: { e: '🦊', c1: '#FDBA74', c2: '#EA580C', n: 'Cáo lửa' },
+  9: { e: '🐼', c1: '#E5E7EB', c2: '#4B5563', n: 'Gấu trúc' },
+  10: { e: '🐬', c1: '#7DD3FC', c2: '#0284C7', n: 'Cá heo' },
+  11: { e: '🦁', c1: '#FCD34D', c2: '#B45309', n: 'Sư tử' },
+  12: { e: '🦅', c1: '#A5B4FC', c2: '#4338CA', n: 'Đại bàng' },
+};
+window.mascot = (khoi, size = 64, cls = '') => { const k = KHOI[khoi] || { e: '⭐', c1: '#ddd', c2: '#999' };
+  return `<span class="mascot ${cls}" style="width:${size}px;height:${size}px;font-size:${Math.round(size * .58)}px;background:radial-gradient(circle at 35% 30%,#fff 0%,${k.c1} 38%,${k.c2} 100%)">${k.e}</span>`; };

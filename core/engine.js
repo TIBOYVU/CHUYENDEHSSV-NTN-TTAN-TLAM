@@ -21,7 +21,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 function hostKey() { return process.env.HSSV_KEY || '091950'; }
 
 function freshState(keepPlayers) {
-  return { gid: rid(6), ver: 0, phase: 'lobby', auto: true, set: 'main', qi: -1, qStart: 0, deadline: 0, revealAt: 0,
+  return { gid: rid(6), ver: 0, phase: 'lobby', auto: false, board: false, music: true, set: 'main', qi: -1, qStart: 0, deadline: 0, revealAt: 0,
     sc: {}, last: {}, tbi: 0, tbp: [], adv: null, g2: null, img: 'tvon', keepPlayers: !!keepPlayers };
 }
 
@@ -108,7 +108,7 @@ function makeEngine(store) {
       if (!players[id]) continue;
       const a = ans[id]; const star = stars[id] === k;
       const ok = a && a.c === q.a;
-      const d = ok ? (star ? 20 : 10) : -10;
+      const d = ok ? (star ? 20 : 10) : (star ? -10 : 0);
       st.sc[id] = (st.sc[id] || 0) + d;
       st.streak[id] = ok ? (st.streak[id] || 0) + 1 : 0;
       st.last[id] = { d, star, c: a ? a.c : null, ok: !!ok, t: a ? a.t : null };
@@ -135,18 +135,10 @@ function makeEngine(store) {
 
   async function tick(st, extra) {
     const now = Date.now();
-    if (st.phase === 'q' && now >= st.deadline + GRACE) {
-      return withLock(async s => { if (s.phase !== 'q' || Date.now() < s.deadline + GRACE) return false; await revealG1(s, Date.now()); }, false);
-    }
-    if (st.phase === 'rv' && st.auto && st.set === 'main' && now >= st.revealAt + AUTO_GAP) {
-      return withLock(async s => { if (s.phase !== 'rv' || !s.auto || s.set !== 'main' || Date.now() < s.revealAt + AUTO_GAP) return false; nextG1(s); }, false);
-    }
-    if (st.phase === 'g2q' && !(extra && extra.bell) && !(st.g2 && st.g2.pause) && now >= st.deadline + GRACE) {
-      return withLock(async s => { if (s.phase !== 'g2q' || s.g2.pause || Date.now() < s.deadline + GRACE) return false; await revealG2(s, Date.now()); }, false);
-    }
+    // Không tự công bố, không tự sang câu: kỹ thuật bấm trên bảng điều khiển.
     return null;
   }
-  function startQ(s, set, qi) { s.phase = 'q'; s.set = set; s.qi = qi; s.qStart = Date.now(); s.deadline = s.qStart + QTIME; s.last = {}; }
+  function startQ(s, set, qi) { s.board = false; s.phase = 'q'; s.set = set; s.qi = qi; s.qStart = Date.now(); s.deadline = s.qStart + QTIME; s.last = {}; }
   function nextG1(s) {
     if (s.set === 'main' && s.qi < QS.G1.length - 1) startQ(s, 'main', s.qi + 1);
     else s.phase = 'res';
@@ -163,18 +155,20 @@ function makeEngine(store) {
     const { players, ans, stars, bell } = all;
     const out = { now: Date.now(), st, players: pubPlayers(players), qtime: QTIME, total: QS.G1.length, tbTotal: QS.G1_TB.length };
     if (st.phase === 'q' || st.phase === 'rv') {
-      const q = qOf(st.set, st.qi); out.q = q; out.answered = Object.keys(ans);
+      const q = qOf(st.set, st.qi); out.q = q; out.answered = Object.keys(ans); out.choices = Object.fromEntries(Object.entries(ans).map(([k, v]) => [k, v.c]));
       const k = qkey(st); out.starNow = Object.keys(stars).filter(id => stars[id] === k);
     }
     out.starUsed = Object.keys(stars);
+    out.rank = ranking(st, players);
     if (st.phase === 'res' || st.phase === 'rv') { out.rank = ranking(st, players); out.tie = tieInfo(st, players); }
     if (st.phase === 'rv') { const dist = [0, 0, 0, 0, 0]; Object.values(st.last || {}).forEach(l => { dist[l.c == null ? 4 : l.c]++; }); out.dist = dist; }
     if (st.g2) {
       out.g2q = (st.phase === 'g2q' || st.phase === 'g2rv') ? qOf(st.g2.qset, st.g2.qi) : null;
-      out.answered = Object.keys(ans);
+      out.answered = Object.keys(ans); out.choices = Object.fromEntries(Object.entries(ans).map(([k, v]) => [k, v.c]));
       out.bell = bell;
       const im = QS.IMAGES.find(x => x.id === st.img);
       out.imgAnswer = im ? im.answer : (st.imgAnswer || '');
+      out.imgFile = im ? im.file : '/api?v=img&id=custom&r=' + (st.imgv || '');
     }
     out.images = QS.IMAGES.map(x => ({ id: x.id, answer: x.answer }));
     out.counts = { g2: QS.G2.length, g2tb: QS.G2_TB.length };
@@ -189,7 +183,7 @@ function makeEngine(store) {
     const me = players[pid];
     if (!me || me.tok !== tok) return { now: Date.now(), gone: true, phase: st.phase };
     const r = ranking(st, players); const rank = r.findIndex(x => x.pid === pid) + 1;
-    const out = { now: Date.now(), qtime: QTIME, phase: st.phase, me: { name: me.name, lop: me.lop, sc: st.sc[pid] || 0, rank, n: r.length, starUsed: !!stars[pid] }, nPlayers: r.length };
+    const out = { now: Date.now(), qtime: QTIME, phase: st.phase, me: { name: me.name, lop: me.lop, khoi: me.khoi, sc: st.sc[pid] || 0, rank, n: r.length, starUsed: !!stars[pid] }, nPlayers: r.length };
     if (st.phase === 'q' || st.phase === 'rv') {
       const q = qOf(st.set, st.qi);
       const inPlay = st.set === 'main' || st.tbp.includes(pid);
@@ -285,6 +279,8 @@ function makeEngine(store) {
       switch (cmd) {
         case 'kick': if (a.pid) await store.run([['HDEL', K.pl, a.pid]]); delete s.sc[a.pid]; break;
         case 'auto': s.auto = !s.auto; break;
+        case 'board': s.board = a.on === undefined ? !s.board : !!a.on; break;
+        case 'music': s.music = s.music === false; break;
         case 'intro': if (Object.keys(players).length < 1) throw new Error('Chưa có thí sinh.'); s.phase = 'intro'; s.introAt = now; break;
         case 'start': if (Object.keys(players).length < 1) throw new Error('Chưa có thí sinh.'); Object.keys(players).forEach(id => s.sc[id] = s.sc[id] || 0); startQ(s, 'main', 0); break;
         case 'goto': startQ(s, 'main', Math.max(0, Math.min(QS.G1.length - 1, +a.qi || 0))); break;
@@ -361,8 +357,7 @@ function makeEngine(store) {
       if (query.v === 'img') {
         if (!isHost) return [401, { error: 'Sai mật khẩu.' }];
         if (query.id === 'custom') { const d = await customImage(); if (!d) return [404, { error: 'Chưa có ảnh.' }]; const m = d.match(/^data:(image\/\w+);base64,(.*)$/); return [200, Buffer.from(m[2], 'base64'), m[1]]; }
-        const f = imageFile(query.id); if (!f || !fs.existsSync(f)) return [404, { error: 'Không thấy ảnh.' }];
-        return [200, fs.readFileSync(f), 'image/jpeg'];
+        return [404, { error: 'Ảnh có sẵn nằm ở /img/g2/.' }];
       }
       if (query.v === 'ping') return [200, { ok: true, now: Date.now() }];
       return [400, { error: 'Thiếu tham số.' }];
