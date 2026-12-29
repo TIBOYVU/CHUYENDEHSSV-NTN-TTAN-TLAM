@@ -162,6 +162,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#2b0209;font-family:
 .spanel .lst div{background:linear-gradient(90deg,#FFF6CF,#F6C453);color:#5a2d00;font-weight:800;font-size:24px;padding:10px 22px;border-radius:16px;animation:sbin .7s cubic-bezier(.2,1.5,.4,1)}
 #v-q .sbar{display:none}
 .opts.hid{display:none}
+.qcard.hidq #qtext{visibility:hidden}.qcard.hidq::after{content:"Câu hỏi sẽ hiện sau khi thí sinh chọn ngôi sao hy vọng";position:absolute;left:140px;right:50px;top:50%;transform:translateY(-50%);font-size:40px;color:#9E0B1E;opacity:.75;animation:beat 1s infinite alternate}
 .opts.appear .op{animation:opin .55s cubic-bezier(.2,1.4,.4,1) backwards}.opts.appear .op:nth-child(2){animation-delay:.1s}.opts.appear .op:nth-child(3){animation-delay:.2s}.opts.appear .op:nth-child(4){animation-delay:.3s}
 @keyframes opin{from{opacity:0;transform:translateY(40px) scale(.9)}}
 .ring.stm circle:last-child{stroke:#FFE066}.ring.stm .num{color:#FFE066}
@@ -200,7 +201,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:#2b0209;font-family:
 .fin .rs{position:absolute;left:52px;top:46px;width:34px;height:34px;border-radius:50%;display:none;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff;border:3px solid #fff}
 .fin.rok .rs{display:flex;background:var(--ok)}.fin.rno .rs{display:flex;background:var(--no)}
 .fin .dd{position:absolute;right:12px;bottom:-12px;background:#fff;color:#0f9459;font-weight:800;font-size:18px;padding:2px 10px;border-radius:99px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
-.fin .bo{position:absolute;left:12px;bottom:-12px;background:#333;color:#fff;font-weight:800;font-size:12px;padding:3px 9px;border-radius:99px}
+.fin .bo{position:absolute;left:12px;bottom:-12px;background:#2a0a10;color:#ff8a96;border:2px solid #ff4d61;font-weight:800;font-size:13px;letter-spacing:.08em;padding:3px 10px;border-radius:99px}
+.fin.elim{filter:grayscale(1) brightness(.6);opacity:.75}
+.fin .pk{position:absolute;left:14px;bottom:-9px;display:flex;gap:5px;background:rgba(0,0,0,.35);padding:4px 7px;border-radius:99px}.fin .pk i{width:10px;height:10px;border-radius:50%;background:#FFE066;box-shadow:0 0 6px #FFE066}.fin .pk i.u{background:rgba(255,255,255,.25);box-shadow:none}
+.fin.cur .pk{background:rgba(158,11,30,.85)}
 .g2q{margin-top:20px;background:#fff;color:var(--ink);border-radius:28px;padding:24px 28px;box-shadow:0 20px 40px rgba(0,0,0,.35)}
 .g2q .qq{font-size:34px;font-weight:800;line-height:1.3;margin:12px 0 16px}
 .g2q .opts{margin-top:0;gap:14px}.g2q .op{font-size:25px;min-height:90px;padding:14px 18px;color:#fff}.g2q .op b{width:52px;height:52px;font-size:28px}
@@ -348,7 +352,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#2b0209;font-family:
   <div class="sbar" id="sbar"></div>
   <div class="qtop"><span class="pill g" id="qlab">TRẠM 1 • CÂU 1/20</span><div id="tbox"><div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,.2)" stroke-width="9" fill="none"/><circle id="arc" cx="50" cy="50" r="44" stroke="#FFE7A3" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="276.5"/></svg><div class="num" id="num">15</div></div></div></div>
   <div class="qcard"><div class="no" id="qno">1</div><div id="qtext"></div></div>
-  <div class="spanel" id="spanel"><div class="ic">⭐</div><div class="h">NGÔI SAO HY VỌNG</div><div class="d">Thí sinh quyết định bật ngôi sao <b>trước khi</b> thấy đáp án.<br>Đáp án A B C D sẽ hiện sau <b id="sleft" style="color:#FFE7A3">8</b> giây.</div><div class="lst" id="slst"></div></div>
+  <div class="spanel" id="spanel"><div class="ic">⭐</div><div class="h">NGÔI SAO HY VỌNG</div><div class="d">Thí sinh quyết định bật ngôi sao <b>trước khi</b> thấy câu hỏi và đáp án.<br>Câu hỏi và đáp án A B C D sẽ hiện sau <b id="sleft" style="color:#FFE7A3">8</b> giây.</div><div class="lst" id="slst"></div></div>
   <div class="opts" id="opts"></div>
   <div class="note" id="note"></div>
   <div class="strip" id="strip"></div>
@@ -377,7 +381,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#2b0209;font-family:
   <div class="av aend" id="a-end"><div class="k">⚡ AI NHANH TAY • KHÁN GIẢ</div><h2>Những người nhận quà</h2><div class="alist" id="alist"></div></div>
  </div>
 <div id="cer"><div class="rays2"></div><div class="beam l"></div><div class="beam r"></div><div id="spks"></div><canvas id="fw" width="1920" height="1080"></canvas>
-  <div class="ck">TRẠM 2 • ĐI TÌM HÌNH ẢNH BÍ MẬT</div>
+  <div class="ck" id="ck">TRẠM 2 • ĐI TÌM HÌNH ẢNH BÍ MẬT</div>
   <div class="cin">
    <div class="cpic"><div class="fr"><i id="cblur"></i><img id="cimg" alt=""></div><div class="cap">HÌNH ẢNH BÍ MẬT<b id="cans"></b></div></div>
    <div class="chero">
@@ -386,7 +390,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#2b0209;font-family:
     <div class="crib">NHÀ VÔ ĐỊCH</div>
     <div class="cname" id="cname"></div>
     <div class="clop" id="clop"></div>
-    <div class="cst"><div><b id="cs2">0</b><span>ĐIỂM TRẠM 2</span></div><div><b id="cs1">0</b><span>ĐIỂM TRẠM 1</span></div><div><b id="cop">0</b><span>MẢNH ĐÃ MỞ KHI ĐOÁN</span></div></div>
+    <div class="cst"><div><b id="cs2">0</b><span>ĐIỂM TRẠM 2</span></div><div><b id="cs1">0</b><span>ĐIỂM TRẠM 1</span></div><div><b id="cop">0</b><span id="copl">MẢNH ĐÃ MỞ</span></div></div>
    </div>
    <div class="crun"><div class="h">CÙNG VINH DANH</div><div id="crun"></div><div class="thx">Cảm ơn 4 gương mặt Trạm 2<br>và tất cả các bạn thí sinh!</div></div>
   </div>
@@ -541,7 +545,7 @@ function render(){
   $('qlab').textContent=tb?`CÂU HỎI DỰ PHÒNG ${st.qi+1}/${D.tbTotal}`:`TRẠM 1 • CÂU ${st.qi+1}/${D.total}`;
   $('qno').textContent=st.qi+1;$('qtext').textContent=q.q;
   const newQ=!pv||pv.st.phase!=='q'||pv.st.qi!==st.qi||pv.st.set!==st.set;
-  if(newQ&&ph==='q'&&st.starEnd&&API.now()<st.starEnd)$('opts').classList.add('hid');
+  if(newQ&&ph==='q'&&st.starEnd&&API.now()<st.starEnd){$('opts').classList.add('hid');document.querySelector('#v-q .qcard').classList.add('hidq');}
   if(newQ||$('opts').children.length!==4)$('opts').innerHTML=q.o.map((o,i)=>`<div class="op ${LET[i]}"><b>${LET[i]}</b><span>${esc(o)}</span><span class="cnt"></span></div>`).join('');
   $('opts').classList.toggle('rv',ph==='rv');[...$('opts').children].forEach((c,i)=>{c.classList.toggle('ok',ph==='rv'&&i===q.a);if(ph==='rv'&&D.dist)c.querySelector('.cnt').textContent=D.dist[i]+' bạn';});
   $('note').innerHTML=ph==='rv'?'✔ '+esc(q.note)+(st.fast?` <span style="color:#fff">• ⚡ Nhanh nhất: <b>${esc(P(st.fast).name)}</b> (${(st.last[st.fast].t/1000).toFixed(1).replace('.',',')} giây)</span>`:''):'';$('note').classList.toggle('show',ph==='rv');
@@ -567,14 +571,15 @@ function render(){
  renderBoard();
  if(st.board&&!(pv&&pv.st.board))SFX.whoosh();
  $('audb').classList.toggle('show',!!(st.g2&&st.g2.aud)&&ph!=='win');
- {const bw=st.g2&&st.g2.lastBellWrong;const on=bw&&API.now()-bw.t<6000&&ph!=='win'&&!D.bell;$('bwrong').classList.toggle('show',!!on);if(on){$('bwrong').textContent=`✕ “${bw.text}” chưa đúng – ${P(bw.pid).name} hết quyền đoán hình`;if(!(pv&&pv.st.g2&&pv.st.g2.lastBellWrong&&pv.st.g2.lastBellWrong.t===bw.t))SFX.wrong();}}
+ {const bw=st.g2&&st.g2.lastBellWrong;const on=bw&&API.now()-bw.t<6000&&ph!=='win'&&!D.bell;$('bwrong').classList.toggle('show',!!on);if(on){$('bwrong').textContent=`✕ “${bw.text}” chưa đúng – ${P(bw.pid).name} bị loại khỏi Trạm 2`;if(!(pv&&pv.st.g2&&pv.st.g2.lastBellWrong&&pv.st.g2.lastBellWrong.t===bw.t))SFX.wrong();}}
  const b=D.bell;$('ov-bell').classList.toggle('show',!!b&&ph!=='win');
  if(b){const p=P(b.pid);$('bwho').textContent=`🔔 ${p.name} – lớp ${p.lop} bấm chuông đoán hình!`;$('btxt').textContent=`“${b.text}”`;if(!pv||!pv.bell)SFX.bell();}
  $('ov-win').classList.toggle('show',ph==='win');
- if(ph==='win'){const w=st.g2&&st.g2.winner,aw=st.g2&&st.g2.audWin;$('wbig').textContent=w?'CHIẾN THẮNG!':aw?'KHÁN GIẢ ĐOÁN ĐÚNG!':'KẾT THÚC';$('wbig').style.fontSize=aw?'84px':'';
-  $('wwho').textContent=w?`Bức hình bí mật: ${D.imgAnswer||''}`:(D.imgAnswer||'');
-  if(w){$('wbig').textContent='BỨC HÌNH ĐÃ LỘ DIỆN!';const live=pv&&pv.st.phase!=='win';
-   if(live){if(pv.st.g2)cerOpen=pv.st.g2.tiles.filter(t=>t==='o').length;SFX.applause(3);confetti();clearTimeout(cerT);cerT=setTimeout(()=>{if(D.st.phase==='win'&&D.st.g2&&D.st.g2.winner===w)showCer(w,true);},3200);}
+ if(ph==='win'){const g=st.g2||{},w=g.winner,aw=g.audWin,bw=g.bellWin;
+  $('wbig').textContent=bw?'ĐOÁN ĐÚNG HÌNH! +30':aw?'KHÁN GIẢ ĐOÁN ĐÚNG!':g.endReason==='turns'?'HẾT LƯỢT – HÌNH BÍ MẬT LÀ…':'BỨC HÌNH ĐÃ LỘ DIỆN!';$('wbig').style.fontSize=(bw||aw)?'96px':'84px';$('wwho').style.fontSize=bw?'42px':'';
+  $('wwho').textContent=bw?`🔔 ${P(bw).name} – lớp ${P(bw).lop} • ${D.imgAnswer||''}`:(D.imgAnswer||'');
+  if(w){const live=pv&&pv.st.phase!=='win';
+   if(live){if(pv.st.g2)cerOpen=pv.st.g2.tiles.filter(t=>t==='o').length;SFX.applause(3);confetti();clearTimeout(cerT);cerT=setTimeout(()=>{if(D.st.phase==='win'&&D.st.g2&&D.st.g2.winner===w)showCer(w,true);},4200);}
    else if(!cerShown&&!cerT){showCer(w,false);}}
   else if(!pv||pv.st.phase!=='win'){SFX.applause(5);if(aw)confetti();}}
  else{hideCer();cerT=0;}
@@ -589,7 +594,8 @@ function renderG2(pv){const st=D.st,g=st.g2,ph=st.phase;
  if(pv&&pv.st.g2){const op=g.tiles.filter(t=>t==='o').length-pv.st.g2.tiles.filter(t=>t==='o').length;if(op>0&&ph!=='win')SFX.correct();}
  const rko=[...g.order].sort((a,b)=>((g.sc2||{})[b]||0)-((g.sc2||{})[a]||0));
  $('fins').innerHTML=g.order.map((id,i)=>{const p=P(id);const rk=rko.indexOf(id)+1;const r=ph==='g2rv'&&g.res&&g.res.all?g.res.all[id]:null;const an=ph==='g2q'&&(D.answered||[]).includes(id);
-  return `<div class="fin k${rk} ${i===g.turn&&ph!=='win'?'cur':''} ${an?'ans':''} ${r?(r.ok?'rok':'rno'):''}"><span class="rkb">${rk}</span>${mascot(p.khoi,62)}<span class="rs">${r?(r.ok?'✓':'✕'):''}</span><div class="n">${esc(p.name)}<br><small>${esc(p.lop)}</small></div><div class="pt"><b>${(g.sc2||{})[id]||0}</b><span>ĐIỂM</span></div>${r&&r.d?`<span class="dd">+${r.d}</span>`:''}${(g.bellOut||{})[id]?'<span class="bo">HẾT QUYỀN ĐOÁN</span>':''}</div>`;}).join('');
+  const el=!g.alive[id],pl=Math.max(0,((D.counts&&D.counts.picks)||2)-((g.picks||{})[id]||0));
+  return `<div class="fin k${rk} ${el?'elim':''} ${i===g.turn&&ph!=='win'&&!el?'cur':''} ${an?'ans':''} ${r?(r.ok?'rok':'rno'):''}"><span class="rkb">${rk}</span>${mascot(p.khoi,62)}<span class="rs">${r?(r.ok?'✓':'✕'):''}</span><div class="n">${esc(p.name)}<br><small>${esc(p.lop)}</small></div><div class="pt"><b>${(g.sc2||{})[id]||0}</b><span>ĐIỂM</span></div>${r&&r.d?`<span class="dd">+${r.d}</span>`:''}${el?'<span class="bo">BỊ LOẠI</span>':`<span class="pk">${'<i></i>'.repeat(pl)}${'<i class="u"></i>'.repeat(Math.max(0,((D.counts&&D.counts.picks)||2)-pl))}</span>`}</div>`;}).join('');
  let h='';
  if(ph==='g2q'||ph==='g2rv'){const q=D.g2q,cur=P(g.order[g.turn]),answered=(D.answered||[]).includes(g.order[g.turn]);
   h=`<div class="g2q"><div style="display:flex;justify-content:space-between;align-items:center"><span class="pill g" style="font-size:21px">MẢNH GHÉP SỐ ${g.tile+1} • ${esc(cur.name)} – ${esc(cur.lop)}</span>${ph==='g2q'?`<div class="ring" id="ring2"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="#f3d4d8" stroke-width="9" fill="none"/><circle id="arc2" cx="50" cy="50" r="44" stroke="#C8102E" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="276.5"/></svg><div class="num" id="num2">15</div></div>`:''}</div>
@@ -600,7 +606,7 @@ function renderG2(pv){const st=D.st,g=st.g2,ph=st.phase;
   if(ph==='g2rv'&&pv&&pv.st.phase==='g2q'&&g.res&&g.res.ok)SFX.correct();
   if(ph==='g2q'&&(!pv||pv.st.phase!=='g2q'))SFX.whoosh();}
  else if(ph!=='win'){const cid=g.order[g.turn],cur=cid?P(cid):null;
-  h=`<div class="g2info">${cur?`Đến lượt <b style="color:#FFE7A3">${esc(cur.name)} – ${esc(cur.lop)}</b>: mời em chọn một mảnh ghép.`:'Chờ ban tổ chức.'}<br><span style="font-size:23px;opacity:.85">Người được chọn đúng +20 và mở mảnh ghép; 3 bạn còn lại cùng trả lời, đúng +10; sai không trừ điểm. Đoán được hình ảnh bí mật thì bấm chuông trên điện thoại.</span></div>`;}
+  h=`<div class="g2info">${cur?`Đến lượt <b style="color:#FFE7A3">${esc(cur.name)} – ${esc(cur.lop)}</b>: mời em chọn một mảnh ghép.`:'Chờ ban tổ chức.'}<br><span style="font-size:23px;opacity:.85">Mỗi bạn có 2 lượt chọn mảnh ghép. Người được chọn đúng +20 và mở mảnh ghép; các bạn còn lại cùng trả lời, đúng +10; sai không trừ điểm.<br>Bấm chuông đoán hình: <b style="color:#9ff0c4">đúng +30</b>, trò chơi dừng và tổng kết; <b style="color:#ffb3bc">sai bị loại</b> khỏi Trạm 2.</span></div>`;}
  if($('g2r').dataset.h!==h){$('g2r').innerHTML=h;$('g2r').dataset.h=h;}
 }
 
@@ -614,9 +620,10 @@ function fitName(){const el=$('cname');el.style.fontSize='112px';const max=el.pa
 function showCer(w,live){const p=P(w),g=D.st.g2;const k=D.st.gid+'-'+w;if(cerShown===k)return;cerShown=k;
  $('cmas').innerHTML=mascot(p.khoi,180);$('cname').textContent=p.name;$('clop').textContent='LỚP '+p.lop;
  const r=(D.rank||[]).find(x=>x.pid===w);$('cs1').textContent=r?r.sc:0;$('cs2').textContent=(g.sc2||{})[w]||0;
- $('cop').parentNode.style.display=cerOpen!=null?'':'none';$('cop').textContent=(cerOpen!=null?cerOpen:0)+'/9';
+ const bwin=g.bellWin===w;$('cop').parentNode.style.display=(bwin||cerOpen!=null)?'':'none';$('cop').textContent=bwin?'+30':(cerOpen!=null?cerOpen:0)+'/9';$('copl').textContent=bwin?'ĐOÁN ĐÚNG HÌNH':'MẢNH ĐÃ MỞ';
+ $('ck').textContent='TỔNG KẾT TRẠM 2 • ĐI TÌM HÌNH ẢNH BÍ MẬT';
  const src=$('pimg').src;$('cimg').src=src;$('cblur').style.backgroundImage=`url(${src})`;$('cans').textContent=D.imgAnswer||'';
- $('crun').innerHTML=g.order.filter(id=>id!==w).map(id=>{const q=P(id);return `<div class="r">${mascot(q.khoi,58)}<div class="n">${esc(q.name)}<br><small>${esc(q.lop)}</small></div><div class="p"><b>${(g.sc2||{})[id]||0}</b><span>ĐIỂM</span></div></div>`;}).join('');
+ $('crun').innerHTML=g.order.filter(id=>id!==w).sort((a,b)=>(g.alive[b]?1:0)-(g.alive[a]?1:0)||((g.sc2||{})[b]||0)-((g.sc2||{})[a]||0)).map(id=>{const q=P(id);return `<div class="r" style="${g.alive[id]?'':'opacity:.6'}">${mascot(q.khoi,58)}<div class="n">${esc(q.name)}<br><small>${esc(q.lop)}</small>${g.alive[id]?'':' <small style="background:#2a0a10;color:#ff8a96">BỊ LOẠI</small>'}${g.bellWin===id?' <small style="background:#0f9459;color:#fff">🔔 +30</small>':''}</div><div class="p"><b>${(g.sc2||{})[id]||0}</b><span>ĐIỂM</span></div></div>`;}).join('');
  const c=$('cer');c.classList.remove('show');void c.offsetWidth;c.classList.add('show');
  // chạy lại hoạt ảnh
  c.querySelectorAll('.ck,.cpic,.ctro,.cmed,.crib,.cname,.clop,.cst,.crun,.cgift').forEach(e=>{e.style.animation='none';void e.offsetWidth;e.style.animation='';});
@@ -641,14 +648,14 @@ function tick(){if(!D)return;const st=D.st;
   const g1=st.phase==='q';
   if(g1){const up=sec<=0;if(up&&!$('tbox').querySelector('.tup'))$('tbox').innerHTML='<div class="tup">HẾT GIỜ</div>';if(!up&&!$('ring')){$('tbox').innerHTML=`<div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,.2)" stroke-width="9" fill="none"/><circle id="arc" cx="50" cy="50" r="44" stroke="#FFE7A3" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="276.5"/></svg><div class="num" id="num">15</div></div>`;}}
   const sl=g1&&st.starEnd?st.starEnd-API.now():0,inS=sl>0;
-  if(g1){const op=$('opts'),wasH=op.classList.contains('hid');op.classList.toggle('hid',inS);$('spanel').classList.toggle('show',inS);
+  if(g1){const op=$('opts'),wasH=op.classList.contains('hid');op.classList.toggle('hid',inS);$('spanel').classList.toggle('show',inS);document.querySelector('#v-q .qcard').classList.toggle('hidq',inS);
    if(inS){$('sleft').textContent=Math.ceil(sl/1000);const nm=(D.starNow||[]).map(id=>'⭐ '+esc(P(id).name)+' – '+esc(P(id).lop)).join('|');if($('slst').dataset.k!==nm){$('slst').dataset.k=nm;$('slst').innerHTML=(D.starNow||[]).map(id=>`<div>⭐ ${esc(P(id).name)} – ${esc(P(id).lop)}</div>`).join('');}}
    else if(wasH){op.classList.remove('appear');void op.offsetWidth;op.classList.add('appear');SFX.whoosh();}}
   const n2=g1?$('num'):$('num2');if(n2){const rg=g1?$('ring'):$('ring2');
    if(inS){n2.textContent=Math.ceil(sl/1000);$('arc').style.strokeDashoffset=276.5*(1-sl/(D.startime||8000));rg.classList.add('stm');rg.classList.remove('warn');}
    else{rg.classList.remove('stm');n2.textContent=Math.max(0,sec);(g1?$('arc'):$('arc2')).style.strokeDashoffset=276.5*(1-left/D.qtime);rg.classList.toggle('warn',sec<=5);}}
   if(!inS&&sec!==lastSec&&!D.bell){if(sec<=3&&sec>0)SFX.tick();if(sec===0&&lastSec>0)SFX.buzz();lastSec=sec;}
- }else if(st.phase==='rv'){$('opts').classList.remove('hid');$('spanel').classList.remove('show');const t=$('tbox').querySelector('.tup');if(!t||t.textContent!=='ĐÁP ÁN')$('tbox').innerHTML='<div class="tup" style="animation:none">ĐÁP ÁN</div>';}
+ }else if(st.phase==='rv'){$('opts').classList.remove('hid');document.querySelector('#v-q .qcard').classList.remove('hidq');$('spanel').classList.remove('show');const t=$('tbox').querySelector('.tup');if(!t||t.textContent!=='ĐÁP ÁN')$('tbox').innerHTML='<div class="tup" style="animation:none">ĐÁP ÁN</div>';}
 }
 setInterval(tick,100);
 async function loop(){try{D=await API.get({v:'host'});$('net').style.display='none';render();}catch(e){$('net').style.display='block';if(/mật khẩu/i.test(e.message)){sessionStorage.removeItem('hssv9_key');location.reload();}}setTimeout(loop,650);}

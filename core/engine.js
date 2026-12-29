@@ -27,10 +27,13 @@ function freshState(keepPlayers) {
     sc: {}, last: {}, tbi: 0, tbp: [], adv: null, g2: null, img: 'tvon', keepPlayers: !!keepPlayers };
 }
 
+const G2POOL = QS.G2.concat(QS.G2_TB);   // Trạm 2 lấy câu lần lượt theo thứ tự
+const G2PICKS = 2;                        // mỗi thí sinh 2 lượt chọn mảnh ghép
+const G2BELL = 30;                        // đoán đúng hình +30
 function qOf(set, i) {
   if (set === 'main') return QS.G1[i];
   if (set === 'tb') return QS.G1_TB[i];
-  if (set === 'g2') return QS.G2[i];
+  if (set === 'g2') return G2POOL[i];
   if (set === 'g2tb') return QS.G2_TB[i];
   return null;
 }
@@ -122,19 +125,34 @@ function makeEngine(store) {
   }
   // ---------- trò chơi 2 ----------
   function g2Alive(g) { return g.order.filter(id => g.alive[id]); }
+  const g2CanPick = (g, id) => g.alive[id] && ((g.picks || {})[id] || 0) < G2PICKS;
   function g2NextTurn(g) {
     const n = g.order.length;
-    for (let s = 1; s <= n; s++) { const j = (g.turn + s) % n; if (g.alive[g.order[j]]) { g.turn = j; return true; } }
+    for (let s = 1; s <= n; s++) { const j = (g.turn + s) % n; if (g2CanPick(g, g.order[j])) { g.turn = j; return true; } }
     return false;
+  }
+  // Kết thúc Trạm 2: mở hết hình, tổng kết điểm; nhà vô địch = điểm Trạm 2 cao nhất trong các bạn chưa bị loại
+  // (bằng điểm: ưu tiên người đoán đúng hình, rồi điểm Trạm 1, rồi thứ tự thi).
+  function g2Finish(s, reason) {
+    const g = s.g2; g.tiles = g.tiles.map(() => 'o'); g.pause = 0; g.aud = false; g.endReason = reason;
+    const pool = g2Alive(g).length ? g2Alive(g) : g.order.slice();
+    const rk = pool.slice().sort((x, y) => ((g.sc2[y] || 0) - (g.sc2[x] || 0)) || ((y === g.bellWin) - (x === g.bellWin)) || ((s.sc[y] || 0) - (s.sc[x] || 0)) || (g.order.indexOf(x) - g.order.indexOf(y)));
+    g.winner = rk[0] || null; s.phase = 'win';
+  }
+  function g2AfterTurn(s) { // gọi khi kết thúc một lượt: hết lượt hoặc hết mảnh ghép thì tổng kết
+    const g = s.g2;
+    if (g.tiles.every(t => t === 'o') || !g.order.some(id => g2CanPick(g, id))) { g2Finish(s, 'turns'); return; }
+    if (!g2CanPick(g, g.order[g.turn])) g2NextTurn(g);
+    s.phase = 'g2';
   }
   async function revealG2(st, now) {
     const g = st.g2; const { ans } = await loadAll(st);
     const cur = g.order[g.turn]; const q = qOf(g.qset, g.qi); const a = ans[cur];
-    const ok = a && a.c === q.a;
+    const ok = g.alive[cur] && a && a.c === q.a;
     g.tiles[g.tile] = ok ? 'o' : 'x';
     // Trạm 2: người được chọn đúng +20; 3 bạn còn lại trả lời cùng, đúng +10; sai không trừ điểm.
     g.sc2 = g.sc2 || {}; const all = {};
-    for (const id of g.order) { const x = ans[id]; const k = x && x.c === q.a; const d = k ? (id === cur ? 20 : 10) : 0; g.sc2[id] = (g.sc2[id] || 0) + d; all[id] = { c: x ? x.c : null, ok: !!k, d }; }
+    for (const id of g.order) { if (!g.alive[id]) continue; const x = ans[id]; const k = x && x.c === q.a; const d = k ? (id === cur ? 20 : 10) : 0; g.sc2[id] = (g.sc2[id] || 0) + d; all[id] = { c: x ? x.c : null, ok: !!k, d }; }
     g.res = { pid: cur, ok: !!ok, c: a ? a.c : null, all };
     st.phase = 'g2rv'; st.revealAt = now;
   }
@@ -177,7 +195,7 @@ function makeEngine(store) {
       out.imgFile = im ? im.file : '/api?v=img&id=custom&r=' + (st.imgv || '');
     }
     out.images = QS.IMAGES.map(x => ({ id: x.id, answer: x.answer }));
-    out.counts = { g2: QS.G2.length, g2tb: QS.G2_TB.length };
+    out.counts = { g2: G2POOL.length, g2tb: 0, g2used: st.g2 ? (st.g2.qn || 0) : 0, picks: G2PICKS, bell: G2BELL };
     return out;
   }
 
@@ -193,7 +211,9 @@ function makeEngine(store) {
     if (st.phase === 'q' || st.phase === 'rv') {
       const q = qOf(st.set, st.qi);
       const inPlay = st.set === 'main' || st.tbp.includes(pid);
-      out.q = { set: st.set, n: st.qi + 1, total: st.set === 'main' ? QS.G1.length : QS.G1_TB.length, o: q.o, text: q.q, deadline: st.deadline, starEnd: st.starEnd || 0, inPlay };
+      // Trong thời gian chọn ngôi sao: chưa gửi đề và đáp án xuống điện thoại (gửi trước ~1,2 giây để kịp hiện đúng lúc)
+      const hide = st.phase === 'q' && st.starEnd && Date.now() < st.starEnd - 1200;
+      out.q = { set: st.set, n: st.qi + 1, total: st.set === 'main' ? QS.G1.length : QS.G1_TB.length, o: hide ? ['', '', '', ''] : q.o, text: hide ? '' : q.q, hidden: !!hide, deadline: st.deadline, starEnd: st.starEnd || 0, inPlay };
       out.myAns = ans[pid] ? ans[pid].c : null;
       out.starHere = stars[pid] === qkey(st);
       if (st.phase === 'rv') { out.last = st.last[pid] || null; out.correct = q.a; }
@@ -201,7 +221,7 @@ function makeEngine(store) {
     if (st.phase === 'res') { out.tie = tieInfo(st, players); out.adv = st.adv; out.top = topAdv(st, players); }
     if (st.g2) {
       const g = st.g2; const fin = g.order.includes(pid);
-      out.g2 = { fin, alive: !!g.alive[pid], canBell: fin && !(g.bellOut || {})[pid], sc2: (g.sc2 || {})[pid] || 0, isTurn: g.order[g.turn] === pid, winner: g.winner || null, bell: bell ? { mine: bell.pid === pid, name: players[bell.pid] ? players[bell.pid].name : '' } : null };
+      out.g2 = { fin, alive: !!g.alive[pid], elim: fin && !g.alive[pid], picksLeft: fin ? Math.max(0, G2PICKS - ((g.picks || {})[pid] || 0)) : 0, bellWin: g.bellWin || null, canBell: fin && !!g.alive[pid] && !(g.bellOut || {})[pid], sc2: (g.sc2 || {})[pid] || 0, isTurn: g.order[g.turn] === pid, winner: g.winner || null, bell: bell ? { mine: bell.pid === pid, name: players[bell.pid] ? players[bell.pid].name : '' } : null };
       if (st.phase === 'g2q' || st.phase === 'g2rv') {
         const q = qOf(g.qset, g.qi); out.q = { o: q.o, text: q.q, deadline: st.deadline, tile: g.tile + 1 };
         out.myAns = ans[pid] ? ans[pid].c : null;
@@ -238,6 +258,7 @@ function makeEngine(store) {
       if (st.set === 'tb' && !st.tbp.includes(pid)) throw new Error('Câu dự phòng chỉ dành cho thí sinh bằng điểm.');
     } else if (st.phase === 'g2q') {
       if (!st.g2.order.includes(pid)) throw new Error('Bạn không thi Trạm 2.');
+      if (!st.g2.alive[pid]) throw new Error('Em đã bị loại khỏi Trạm 2.');
       if (st.g2.pause) throw new Error('Đang tạm dừng vì có người bấm chuông.');
     } else throw new Error('Hiện chưa có câu hỏi.');
     if (now > st.deadline + GRACE) throw new Error('Hết giờ!');
@@ -263,7 +284,7 @@ function makeEngine(store) {
       const g = s.g2;
       if (!g || !['g2', 'g2q', 'g2rv'].includes(s.phase)) { err = 'Chưa đến phần đoán hình.'; return false; }
       if (!g.order.includes(pid)) { err = 'Bạn không thi Trạm 2.'; return false; }
-      if (g.bellOut && g.bellOut[pid]) { err = 'Bạn đã hết quyền đoán hình.'; return false; }
+      if ((g.bellOut && g.bellOut[pid]) || !g.alive[pid]) { err = 'Em đã bị loại khỏi Trạm 2.'; return false; }
       const r = await store.run([['SET', K.bell(s.gid), JSON.stringify({ pid, text, t: Date.now() }), 'NX', 'EX', TTL]]);
       if (r[0] !== 'OK') { err = 'Đang có thí sinh khác bấm chuông, chờ một chút.'; return false; }
       if (s.phase === 'g2q') g.pause = Math.max(1000, s.deadline - Date.now());
@@ -299,7 +320,7 @@ function makeEngine(store) {
           else return false; break;
         case 'next':
           if (s.phase === 'rv') nextG1(s);
-          else if (s.phase === 'g2rv') { s.g2.res = null; s.g2.tile = null; if (!g2Alive(s.g2).length) { s.phase = 'win'; s.g2.winner = null; } else { g2NextTurn(s.g2); s.phase = 'g2'; } }
+          else if (s.phase === 'g2rv') { s.g2.res = null; s.g2.tile = null; if (!g2Alive(s.g2).length) g2Finish(s, 'none'); else { g2NextTurn(s.g2); g2AfterTurn(s); } }
           else return false; break;
         case 'tb': {
           if (s.tbi >= QS.G1_TB.length) throw new Error('Đã dùng hết 3 câu dự phòng.');
@@ -312,7 +333,7 @@ function makeEngine(store) {
         case 'g2start': {
           const adv = (s.adv && s.adv.length ? s.adv : topAdv(s, players)).filter(id => players[id]);
           const order = adv.slice().sort((x, y) => (players[x].khoi - players[y].khoi) || ((s.sc[y] || 0) - (s.sc[x] || 0)));
-          s.g2 = { order, alive: Object.fromEntries(order.map(id => [id, true])), sc2: Object.fromEntries(order.map(id => [id, 0])), bellOut: {}, turn: 0, tiles: Array(9).fill('c'), asked: Array(9).fill(0), tbUsed: 0, tile: null, qset: null, qi: null, att: 0, res: null, winner: null, pause: 0 };
+          s.g2 = { order, alive: Object.fromEntries(order.map(id => [id, true])), sc2: Object.fromEntries(order.map(id => [id, 0])), bellOut: {}, picks: Object.fromEntries(order.map(id => [id, 0])), qn: 0, bellWin: null, turn: 0, tiles: Array(9).fill('c'), asked: Array(9).fill(0), tbUsed: 0, tile: null, qset: null, qi: null, att: 0, res: null, winner: null, pause: 0 };
           s.phase = 'g2'; await store.run([['DEL', K.bell(s.gid)]]); break;
         }
         case 'img': if (a.id === 'custom') { s.img = 'custom'; s.imgAnswer = String(a.answer || '').slice(0, 120); } else if (QS.IMAGES.find(x => x.id === a.id)) s.img = a.id; break;
@@ -324,24 +345,33 @@ function makeEngine(store) {
           const g = s.g2; const k = +a.tile;
           if (s.phase !== 'g2') throw new Error('Chưa thể chọn ô lúc này.');
           if (!(k >= 0 && k < 9) || g.tiles[k] === 'o') throw new Error('Ô không hợp lệ.');
-          if (!g.asked[k]) { g.qset = 'g2'; g.qi = k; }
-          else { if (g.tbUsed >= QS.G2_TB.length) throw new Error('Đã hết câu hỏi dự phòng cho ô này.'); g.qset = 'g2tb'; g.qi = g.tbUsed++; }
+          g.picks = g.picks || {}; const cur = g.order[g.turn];
+          if (!g2CanPick(g, cur) && !g2NextTurn(g)) { g2Finish(s, 'turns'); break; }
+          const who = g.order[g.turn];
+          g.qn = g.qn || 0; if (g.qn >= G2POOL.length) throw new Error('Đã dùng hết câu hỏi Trạm 2. Bấm "Kết thúc Trạm 2".');
+          g.qset = 'g2'; g.qi = g.qn++; g.picks[who] = (g.picks[who] || 0) + 1;
           g.asked[k]++; g.tile = k; g.att++; g.res = null; g.pause = 0;
           s.phase = 'g2q'; s.qStart = now; s.deadline = now + QTIME; break;
         }
-        case 'turn': { const j = s.g2.order.indexOf(a.pid); if (j >= 0 && s.g2.alive[a.pid]) s.g2.turn = j; else g2NextTurn(s.g2); break; }
+        case 'turn': { const j = s.g2.order.indexOf(a.pid); if (j >= 0 && g2CanPick(s.g2, a.pid)) s.g2.turn = j; else g2NextTurn(s.g2); break; }
         case 'bellok': case 'bellno': {
           const b = all.bell; if (!b) throw new Error('Không có ai bấm chuông.');
           const g = s.g2; await store.run([['DEL', K.bell(s.gid)]]);
-          if (cmd === 'bellok') { g.winner = b.pid; g.tiles = g.tiles.map(() => 'o'); s.phase = 'win'; g.pause = 0; break; }
-          // Đoán sai: mất quyền đoán hình, vẫn tiếp tục trả lời câu hỏi để lấy điểm.
-          g.bellOut = g.bellOut || {}; g.bellOut[b.pid] = true; g.lastBellWrong = { pid: b.pid, text: b.text, t: now };
+          if (cmd === 'bellok') { // đoán đúng hình: +30, dừng trò chơi, tổng kết điểm
+            g.sc2[b.pid] = (g.sc2[b.pid] || 0) + G2BELL; g.bellWin = b.pid; g.bellText = b.text;
+            if (s.phase === 'g2q') { g.res = null; }
+            g2Finish(s, 'bell'); break;
+          }
+          // Đoán sai: bị loại khỏi Trạm 2 (không trả lời, không chọn mảnh ghép, không bấm chuông nữa). Các bạn khác thi tiếp.
+          g.bellOut = g.bellOut || {}; g.bellOut[b.pid] = true; g.alive[b.pid] = false; g.lastBellWrong = { pid: b.pid, text: b.text, t: now };
+          if (!g2Alive(g).length) { g2Finish(s, 'none'); break; }
           if (s.phase === 'g2q') { s.deadline = now + (g.pause || 3000); g.pause = 0; }
+          else if (s.phase === 'g2' && g.order[g.turn] === b.pid) { if (!g2NextTurn(g)) g2Finish(s, 'turns'); }
           break;
         }
         case 'aud': if (!s.g2 || s.phase === 'win') throw new Error('Chỉ dùng ở Trạm 2.'); s.g2.aud = !s.g2.aud; break;
-        case 'audok': if (!s.g2) return false; s.g2.aud = false; s.g2.audWin = true; s.g2.winner = null; s.g2.tiles = s.g2.tiles.map(() => 'o'); s.phase = 'win'; s.g2.pause = 0; await store.run([['DEL', K.bell(s.gid)]]); break;
-        case 'end': if (s.g2) { s.g2.winner = a.pid && players[a.pid] ? a.pid : null; s.g2.tiles = s.g2.tiles.map(() => 'o'); s.phase = 'win'; } break;
+        case 'audok': if (!s.g2) return false; s.g2.audWin = true; g2Finish(s, 'aud'); await store.run([['DEL', K.bell(s.gid)]]); break;
+        case 'end': if (s.g2) { g2Finish(s, 'manual'); if (a.pid && s.g2.order.includes(a.pid)) s.g2.winner = a.pid; await store.run([['DEL', K.bell(s.gid)]]); } break;
         default: throw new Error('Lệnh không hợp lệ: ' + cmd);
       }
     });

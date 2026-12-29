@@ -50,7 +50,7 @@ Màn hình in ra địa chỉ dạng `http://192.168.x.x:8080/`. Mở `http://lo
 - 20 câu, mỗi câu 15 giây. Hết giờ màn chiếu hiện "HẾT GIỜ" và đứng chờ.
 - Kỹ thuật bấm **Đưa ra kết quả**: ai đúng có dấu ✓ xanh, ai sai có dấu ✕ đỏ trên biểu tượng.
 - Đúng +10; sai hoặc không chọn: không bị trừ điểm.
-- Ngôi sao hy vọng (mỗi bạn 1 lần cho cả 20 câu và 3 câu dự phòng): đúng +20, sai hoặc không chọn −10. Đầu mỗi câu có **8 giây chọn ngôi sao**: màn chiếu và điện thoại chỉ hiện đề, chưa hiện A B C D; ai bật ngôi sao thì tên hiện ngay trên màn chiếu. Hết 8 giây đáp án mới hiện và bắt đầu đếm 15 giây. Kỹ thuật có thể bấm **⏩ Hiện đáp án ngay** để bỏ qua. Sau khi đáp án đã hiện thì không bật ngôi sao được nữa.
+- Ngôi sao hy vọng (mỗi bạn 1 lần cho cả 20 câu và 3 câu dự phòng): đúng +20, sai hoặc không chọn −10. Đầu mỗi câu có **8 giây chọn ngôi sao**: màn chiếu và điện thoại **chưa hiện câu hỏi lẫn đáp án** (điện thoại cũng chưa nhận nội dung câu hỏi); ai bật ngôi sao thì tên hiện ngay trên màn chiếu. Hết 8 giây câu hỏi và đáp án mới hiện và bắt đầu đếm 15 giây. Kỹ thuật có thể bấm **⏩ Hiện đáp án ngay** để bỏ qua. Sau khi câu hỏi đã hiện thì không bật ngôi sao được nữa.
 - Không tự sang câu: kỹ thuật bấm **Câu tiếp theo**.
 - Bảng xếp hạng bật/tắt bất cứ lúc nào bằng nút **📊 Bảng xếp hạng** trên thanh trên cùng (hoặc phím **B**). Khi đang hỏi: bảng thu gọn hiện bên phải màn chiếu (Trạm 2: thẻ thí sinh có số thứ hạng). Khi đã công bố đáp án, chưa sang câu tiếp: khoảng 3,5 giây sau bảng hiện toàn màn hình, xếp lại thứ tự có hoạt ảnh, điểm cộng/trừ và mũi tên lên/xuống hạng. Bảng giữ trạng thái bật qua các câu cho đến khi tắt.
 - Mỗi khối có một biểu tượng: 6 🐣, 7 🐰, 8 🦊, 9 🐼, 10 🐬, 11 🦁, 12 🦅 (sửa trong `public/js/common.js`). Biểu tượng sáng lên khi thí sinh đã chọn đáp án.
@@ -58,9 +58,11 @@ Màn hình in ra địa chỉ dạng `http://192.168.x.x:8080/`. Mở `http://lo
 
 **Trạm 2 – Đi tìm hình ảnh bí mật**
 - 4 bạn điểm cao nhất Trạm 1, chơi theo thứ tự khối thấp đến cao, điểm Trạm 2 tính từ 0.
-- Đến lượt ai, bạn đó nói số mảnh ghép, kỹ thuật bấm số đó. Cả 4 bạn cùng trả lời trên điện thoại (15 giây).
-- Kỹ thuật bấm **Đưa ra kết quả**: người được chọn đúng **+20** và mở mảnh ghép; 3 bạn còn lại đúng **+10**; sai không trừ điểm. Người được chọn sai thì mảnh ghép chưa mở (chọn lại sẽ dùng câu dự phòng).
-- Thí sinh bấm chuông đoán hình bất cứ lúc nào: kỹ thuật bấm **Đúng** (mở toàn bộ hình, chiến thắng) hoặc **Sai** (bạn đó hết quyền đoán hình nhưng vẫn trả lời câu hỏi lấy điểm).
+- Mỗi bạn có **2 lượt** chọn mảnh ghép (4 bạn = 8 lượt). Đến lượt ai, bạn đó nói số mảnh ghép, kỹ thuật bấm số đó. Câu hỏi Trạm 2 được lấy lần lượt từ bộ 21 câu (có thêm câu khó). Các bạn chưa bị loại cùng trả lời trên điện thoại (15 giây).
+- Kỹ thuật bấm **Đưa ra kết quả**: người được chọn đúng **+20** và mở mảnh ghép; các bạn còn lại đúng **+10**; sai không trừ điểm. Người được chọn sai thì mảnh ghép chưa mở.
+- Thí sinh bấm chuông đoán hình bất cứ lúc nào: kỹ thuật bấm **Đúng** (bạn đó **+30**, trò chơi dừng, mở toàn bộ hình và tổng kết) hoặc **Sai** (bạn đó **bị loại khỏi Trạm 2**: không trả lời, không chọn mảnh ghép, không bấm chuông nữa; các bạn khác thi tiếp).
+- Không ai đoán được: chơi hết lượt (hoặc mở hết 9 mảnh) thì bấm "Lượt tiếp theo" sẽ tự tổng kết.
+- **Nhà vô địch** là bạn có điểm Trạm 2 cao nhất trong các bạn chưa bị loại. Bằng điểm: ưu tiên bạn đoán đúng hình, rồi điểm Trạm 1. Kỹ thuật có thể kết thúc sớm bằng nút "Kết thúc Trạm 2 – tổng kết theo điểm".
 - Hình hiển thị trọn khung, nền mờ phía sau. Hình mặc định: chân dung anh hùng Trần Văn Ơn; có sẵn hình cuộc biểu tình 9/1/1950, hoặc tải ảnh khác trên bảng điều khiển.
 
 ## Khán giả: Ai nhanh tay (5 lượt)

@@ -186,9 +186,9 @@ function render(v){
  else if((ph==='q'||ph==='rv')&&v.q&&!v.q.inPlay){h=meBar(me)+`<div class="cen"><div class="pulse">${CLOCK}</div><div class="big">Câu hỏi dự phòng</div><div class="muted">Câu này dành cho các bạn đang bằng điểm. Em cùng theo dõi trên màn hình nhé.</div></div>`;}
  else if(ph==='q'){
   const q=v.q,locked=v.myAns!=null,inS=q.starEnd&&API.now()<q.starEnd;render._inS=!!inS;
-  const head=ring(`Câu ${q.n}/${q.total}`,inS?'NGÔI SAO HY VỌNG':(q.set==='tb'?'CÂU HỎI DỰ PHÒNG':'TRẠM 1 • TIẾP LỬA 9/1'))+`<div class="qt">${esc(q.text)}</div>`;
-  if(inS){h=head+`<div class="swin"><div class="t">Đáp án A B C D sẽ hiện sau <b id="swl">${Math.ceil((q.starEnd-API.now())/1000)}</b> giây</div>
-   <button class="star big2 ${v.starHere?'on':''} ${me.starUsed&&!v.starHere?'used':''}" id="st"><span class="ic">${STAR}</span><span><b>${v.starHere?'ĐÃ BẬT NGÔI SAO!':me.starUsed?'Đã dùng ngôi sao hy vọng':'BẬT NGÔI SAO HY VỌNG'}</b><small>${v.starHere?'Câu này: đúng +20 • sai hoặc không chọn −10':me.starUsed?'Mỗi bạn chỉ dùng 1 lần. Chờ đáp án nhé.':'Chỉ bật được BÂY GIỜ, trước khi thấy đáp án. Đúng +20, sai −10.'}</small></span></button></div>`;}
+  const head=ring(`Câu ${q.n}/${q.total}`,inS?'NGÔI SAO HY VỌNG':(q.set==='tb'?'CÂU HỎI DỰ PHÒNG':'TRẠM 1 • TIẾP LỬA 9/1'))+(inS?`<div class="qt" style="text-align:center;opacity:.8">Câu hỏi và đáp án sẽ hiện sau khi chọn ngôi sao</div>`:`<div class="qt">${esc(q.text)}</div>`);
+  if(inS){h=head+`<div class="swin"><div class="t">Câu hỏi và đáp án sẽ hiện sau <b id="swl">${Math.ceil((q.starEnd-API.now())/1000)}</b> giây</div>
+   <button class="star big2 ${v.starHere?'on':''} ${me.starUsed&&!v.starHere?'used':''}" id="st"><span class="ic">${STAR}</span><span><b>${v.starHere?'ĐÃ BẬT NGÔI SAO!':me.starUsed?'Đã dùng ngôi sao hy vọng':'BẬT NGÔI SAO HY VỌNG'}</b><small>${v.starHere?'Câu này: đúng +20 • sai hoặc không chọn −10':me.starUsed?'Mỗi bạn chỉ dùng 1 lần. Chờ đáp án nhé.':'Chỉ bật được BÂY GIỜ, trước khi thấy câu hỏi. Đúng +20, sai −10.'}</small></span></button></div>`;}
   else h=head+opts(q,locked,v.myAns)+(v.starHere?`<div class="sbadge">★ Ngôi sao hy vọng đang bật cho câu này</div>`:'')+(locked?`<div class="wait">Đã chọn <b>${LET[v.myAns]}</b> • chờ ban tổ chức công bố đáp án…</div>`:'');
  }
  else if(ph==='rv'){
@@ -204,15 +204,16 @@ function render(v){
  }
  else if(g){
   const me2=Object.assign({},me,g.fin?{sc:g.sc2}:{});
-  if(ph==='win'){const w=g.winner===ME.pid;h=meBar(me2)+`<div class="cen"><div class="trophy">${w?'🏆':'🖼️'}</div><div class="big">${w?'Em đã chiến thắng!':'Hình ảnh bí mật'}</div><div class="muted">${g.winnerName?'Người chiến thắng: <b>'+esc(g.winnerName)+'</b>':'Trò chơi đã kết thúc.'}</div></div>`;}
+  if(ph==='win'){const w=g.winner===ME.pid,bw=g.bellWin===ME.pid;h=meBar(me2)+`<div class="cen"><div class="trophy">${w?'🏆':bw?'🔔':'🖼️'}</div><div class="big">${w?'Em là nhà vô địch!':bw?'Em đoán đúng hình! +30':'Tổng kết Trạm 2'}</div><div class="muted">${g.fin?'Điểm Trạm 2 của em: <b>'+g.sc2+'</b><br>':''}${g.winnerName?'Nhà vô địch: <b>'+esc(g.winnerName)+'</b>':'Trò chơi đã kết thúc.'}</div></div>`;}
+  else if(g.elim){h=meBar(me2)+`<div class="cen"><div class="trophy">🙌</div><div class="big">Em đã bị loại khỏi Trạm 2</div><div class="muted">Em đoán hình chưa đúng nên dừng chân tại đây. Điểm Trạm 2: <b>${g.sc2}</b>. Cảm ơn em đã thi đấu hết mình, cùng cổ vũ các bạn nhé!</div></div>`;}
   else if(!g.fin){h=meBar(me)+`<div class="cen"><div class="pulse">${BELL.replace('#5a2d00','#FFE7A3')}</div><div class="big">Đi tìm hình ảnh bí mật</div><div class="muted">4 bạn điểm cao nhất đang thi Trạm 2. Em cùng theo dõi và cổ vũ trên màn hình nhé!</div></div>`;}
   else{
    let body='',bellCls='';
    if(g.bell)body=`<div class="cen"><div class="pulse">${BELL.replace('#5a2d00','#FFE7A3')}</div><div class="big">${g.bell.mine?'Em đã bấm chuông!':esc(g.bell.name)+' đang bấm chuông'}</div><div class="muted">Chờ ban tổ chức xác nhận đáp án…</div></div>`;
    else if(ph==='g2q'){const locked=v.myAns!=null;body=ring(`Mảnh ghép số ${v.q.tile}`,g.isTurn?'LƯỢT CỦA EM • ĐÚNG +20':'TRẢ LỜI CÙNG • ĐÚNG +10')+`<div class="qt">${esc(v.q.text)}</div>${opts(v.q,locked,v.myAns)}${locked?`<div class="wait">Đã chọn <b>${LET[v.myAns]}</b> • chờ công bố…</div>`:''}`;bellCls='sm';}
    else if(ph==='g2rv'&&g.mine){const m=g.mine;body=`<div class="cen"><div class="res ${m.ok?'ok':'no'}" style="${m.ok?'':'background:linear-gradient(160deg,#8a5a62,#4a1a24)'}"><div class="h">${m.ok?'CHÍNH XÁC':(m.c==null?'KHÔNG KỊP CHỌN':'CHƯA ĐÚNG')}</div><div class="d">${m.d?'+'+m.d:'0'}</div><div class="a">${g.res.ok?'Mảnh ghép số '+(v.q?v.q.tile:'')+' đã được mở. Nhìn kỹ nhé!':'Mảnh ghép chưa được mở.'}</div></div></div>`;}
-   else body=`<div class="cen" style="flex:0;padding-top:4px"><div class="big" style="font-size:24px">${g.isTurn?'Đến lượt em chọn mảnh ghép!':'Chờ câu hỏi tiếp theo'}</div><div class="muted">${g.isTurn?'Nói to số mảnh ghép em chọn (1 – 9).':'Mỗi câu hỏi cả 4 bạn đều trả lời. Đoán được hình ảnh thì bấm chuông.'}</div></div>`;
-   h=(ph==='g2q'&&!g.bell?'':meBar(me2))+body+(g.canBell?`<div class="bellw"><button class="bell ${bellCls}" id="bell" ${g.bell?'disabled':''}>${BELL}<b>BẤM CHUÔNG<br>ĐOÁN HÌNH</b></button></div>`:`<div class="wait" style="margin-top:14px">Em đã hết quyền đoán hình, vẫn tiếp tục trả lời để lấy điểm.</div>`);
+   else body=`<div class="cen" style="flex:0;padding-top:4px"><div class="big" style="font-size:24px">${g.isTurn?'Đến lượt em chọn mảnh ghép!':'Chờ câu hỏi tiếp theo'}</div><div class="muted">${g.isTurn?'Nói to số mảnh ghép em chọn (1 – 9).':'Mỗi câu hỏi các bạn đều trả lời.'} Em còn <b>${g.picksLeft}</b> lượt chọn mảnh ghép.<br>Bấm chuông đoán hình: đúng <b>+30</b> và dừng trò chơi, sai bị loại.</div></div>`;
+   h=(ph==='g2q'&&!g.bell?'':meBar(me2))+body+(g.canBell?`<div class="bellw"><button class="bell ${bellCls}" id="bell" ${g.bell?'disabled':''}>${BELL}<b>BẤM CHUÔNG<br>ĐOÁN HÌNH</b></button></div>`:`<div class="wait" style="margin-top:14px">Em đã bị loại khỏi Trạm 2.</div>`);
   }
  }
  else h=meBar(me)+`<div class="cen"><div class="muted">Đang chờ…</div></div>`;
