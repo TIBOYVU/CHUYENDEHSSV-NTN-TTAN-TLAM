@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const QS = require('./questions');
+const { makeAudience } = require('./audience');
 
 const P = 'hssv9:';                // tiền tố khóa trong Redis
 const QTIME = +process.env.HSSV_QTIME || 15000;               // 15 giây mỗi câu
@@ -58,6 +59,8 @@ function tieInfo(st, players) {
 function topAdv(st, players) { return ranking(st, players).slice(0, TOP).map(x => x.pid); }
 
 function makeEngine(store) {
+  const AUD = makeAudience(store);
+  let hvCache = null, hvAt = 0;
   const K = {
     st: P + 'st', lock: P + 'lock', pl: P + 'pl',
     ans: (gid, k) => `${P}a:${gid}:${k}`, star: (gid) => `${P}s:${gid}`, bell: (gid) => `${P}b:${gid}`, imgc: P + 'imgc',
@@ -128,8 +131,10 @@ function makeEngine(store) {
     const cur = g.order[g.turn]; const q = qOf(g.qset, g.qi); const a = ans[cur];
     const ok = a && a.c === q.a;
     g.tiles[g.tile] = ok ? 'o' : 'x';
-    if (!ok) g.alive[cur] = false;
-    g.res = { pid: cur, ok: !!ok, c: a ? a.c : null };
+    // Trạm 2: người được chọn đúng +20; 3 bạn còn lại trả lời cùng, đúng +10; sai không trừ điểm.
+    g.sc2 = g.sc2 || {}; const all = {};
+    for (const id of g.order) { const x = ans[id]; const k = x && x.c === q.a; const d = k ? (id === cur ? 20 : 10) : 0; g.sc2[id] = (g.sc2[id] || 0) + d; all[id] = { c: x ? x.c : null, ok: !!k, d }; }
+    g.res = { pid: cur, ok: !!ok, c: a ? a.c : null, all };
     st.phase = 'g2rv'; st.revealAt = now;
   }
 
@@ -195,11 +200,11 @@ function makeEngine(store) {
     if (st.phase === 'res') { out.tie = tieInfo(st, players); out.adv = st.adv; out.top = topAdv(st, players); }
     if (st.g2) {
       const g = st.g2; const fin = g.order.includes(pid);
-      out.g2 = { fin, alive: !!g.alive[pid], isTurn: g.order[g.turn] === pid, winner: g.winner || null, bell: bell ? { mine: bell.pid === pid, name: players[bell.pid] ? players[bell.pid].name : '' } : null };
+      out.g2 = { fin, alive: !!g.alive[pid], canBell: fin && !(g.bellOut || {})[pid], sc2: (g.sc2 || {})[pid] || 0, isTurn: g.order[g.turn] === pid, winner: g.winner || null, bell: bell ? { mine: bell.pid === pid, name: players[bell.pid] ? players[bell.pid].name : '' } : null };
       if (st.phase === 'g2q' || st.phase === 'g2rv') {
         const q = qOf(g.qset, g.qi); out.q = { o: q.o, text: q.q, deadline: st.deadline, tile: g.tile + 1 };
         out.myAns = ans[pid] ? ans[pid].c : null;
-        if (st.phase === 'g2rv') { out.g2.res = g.res; out.correct = q.a; }
+        if (st.phase === 'g2rv') { out.g2.res = g.res; out.g2.mine = g.res && g.res.all ? g.res.all[pid] : null; out.correct = q.a; }
       }
       out.g2.winnerName = g.winner && players[g.winner] ? players[g.winner].name + ' – ' + players[g.winner].lop : null;
     }
@@ -231,8 +236,8 @@ function makeEngine(store) {
     if (st.phase === 'q') {
       if (st.set === 'tb' && !st.tbp.includes(pid)) throw new Error('Câu dự phòng chỉ dành cho thí sinh bằng điểm.');
     } else if (st.phase === 'g2q') {
-      if (st.g2.order[st.g2.turn] !== pid) throw new Error('Chưa đến lượt của bạn.');
-      if (st.g2.pause) throw new Error('Đang tạm dừng vì có người rung chuông.');
+      if (!st.g2.order.includes(pid)) throw new Error('Bạn không thi Trạm 2.');
+      if (st.g2.pause) throw new Error('Đang tạm dừng vì có người bấm chuông.');
     } else throw new Error('Hiện chưa có câu hỏi.');
     if (now > st.deadline + GRACE) throw new Error('Hết giờ!');
     const r = await store.run([['HSETNX', K.ans(st.gid, qkey(st)), pid, JSON.stringify({ c, t: now - st.qStart })], ['EXPIRE', K.ans(st.gid, qkey(st)), TTL]]);
@@ -254,10 +259,11 @@ function makeEngine(store) {
     let err = null;
     await withLock(async s => {
       const g = s.g2;
-      if (!g || !['g2', 'g2q', 'g2rv'].includes(s.phase)) { err = 'Chưa đến phần rung chuông vàng.'; return false; }
-      if (!g.alive[pid]) { err = 'Bạn đã bị loại.'; return false; }
+      if (!g || !['g2', 'g2q', 'g2rv'].includes(s.phase)) { err = 'Chưa đến phần đoán hình.'; return false; }
+      if (!g.order.includes(pid)) { err = 'Bạn không thi Trạm 2.'; return false; }
+      if (g.bellOut && g.bellOut[pid]) { err = 'Bạn đã hết quyền đoán hình.'; return false; }
       const r = await store.run([['SET', K.bell(s.gid), JSON.stringify({ pid, text, t: Date.now() }), 'NX', 'EX', TTL]]);
-      if (r[0] !== 'OK') { err = 'Đang có thí sinh khác rung chuông, chờ một chút.'; return false; }
+      if (r[0] !== 'OK') { err = 'Đang có thí sinh khác bấm chuông, chờ một chút.'; return false; }
       if (s.phase === 'g2q') g.pause = Math.max(1000, s.deadline - Date.now());
     });
     if (err) throw new Error(err);
@@ -286,7 +292,7 @@ function makeEngine(store) {
         case 'goto': startQ(s, 'main', Math.max(0, Math.min(QS.G1.length - 1, +a.qi || 0))); break;
         case 'reveal':
           if (s.phase === 'q') await revealG1(s, now);
-          else if (s.phase === 'g2q') { if (all.bell) throw new Error('Đang có rung chuông, xử lý trước.'); await revealG2(s, now); }
+          else if (s.phase === 'g2q') { if (all.bell) throw new Error('Đang có người bấm chuông, xử lý trước.'); await revealG2(s, now); }
           else return false; break;
         case 'next':
           if (s.phase === 'rv') nextG1(s);
@@ -303,7 +309,7 @@ function makeEngine(store) {
         case 'g2start': {
           const adv = (s.adv && s.adv.length ? s.adv : topAdv(s, players)).filter(id => players[id]);
           const order = adv.slice().sort((x, y) => (players[x].khoi - players[y].khoi) || ((s.sc[y] || 0) - (s.sc[x] || 0)));
-          s.g2 = { order, alive: Object.fromEntries(order.map(id => [id, true])), turn: 0, tiles: Array(9).fill('c'), asked: Array(9).fill(0), tbUsed: 0, tile: null, qset: null, qi: null, att: 0, res: null, winner: null, pause: 0 };
+          s.g2 = { order, alive: Object.fromEntries(order.map(id => [id, true])), sc2: Object.fromEntries(order.map(id => [id, 0])), bellOut: {}, turn: 0, tiles: Array(9).fill('c'), asked: Array(9).fill(0), tbUsed: 0, tile: null, qset: null, qi: null, att: 0, res: null, winner: null, pause: 0 };
           s.phase = 'g2'; await store.run([['DEL', K.bell(s.gid)]]); break;
         }
         case 'img': if (a.id === 'custom') { s.img = 'custom'; s.imgAnswer = String(a.answer || '').slice(0, 120); } else if (QS.IMAGES.find(x => x.id === a.id)) s.img = a.id; break;
@@ -322,17 +328,15 @@ function makeEngine(store) {
         }
         case 'turn': { const j = s.g2.order.indexOf(a.pid); if (j >= 0 && s.g2.alive[a.pid]) s.g2.turn = j; else g2NextTurn(s.g2); break; }
         case 'bellok': case 'bellno': {
-          const b = all.bell; if (!b) throw new Error('Không có rung chuông nào.');
+          const b = all.bell; if (!b) throw new Error('Không có ai bấm chuông.');
           const g = s.g2; await store.run([['DEL', K.bell(s.gid)]]);
           if (cmd === 'bellok') { g.winner = b.pid; g.tiles = g.tiles.map(() => 'o'); s.phase = 'win'; g.pause = 0; break; }
-          g.alive[b.pid] = false;
-          if (s.phase === 'g2q' && g.order[g.turn] === b.pid) { g.tiles[g.tile] = 'x'; g.res = { pid: b.pid, ok: false, bell: true }; s.phase = 'g2rv'; s.revealAt = now; g.pause = 0; }
-          else if (s.phase === 'g2q') { s.deadline = now + (g.pause || 3000); g.pause = 0; }
-          if (!g2Alive(g).length) { s.phase = 'win'; g.winner = null; }
-          else if (s.phase === 'g2' && !g.alive[g.order[g.turn]]) g2NextTurn(g);
+          // Đoán sai: mất quyền đoán hình, vẫn tiếp tục trả lời câu hỏi để lấy điểm.
+          g.bellOut = g.bellOut || {}; g.bellOut[b.pid] = true; g.lastBellWrong = { pid: b.pid, text: b.text, t: now };
+          if (s.phase === 'g2q') { s.deadline = now + (g.pause || 3000); g.pause = 0; }
           break;
         }
-        case 'aud': if (!s.g2 || s.phase === 'win') throw new Error('Chỉ dùng trong Rung chuông vàng.'); s.g2.aud = !s.g2.aud; break;
+        case 'aud': if (!s.g2 || s.phase === 'win') throw new Error('Chỉ dùng ở Trạm 2.'); s.g2.aud = !s.g2.aud; break;
         case 'audok': if (!s.g2) return false; s.g2.aud = false; s.g2.audWin = true; s.g2.winner = null; s.g2.tiles = s.g2.tiles.map(() => 'o'); s.phase = 'win'; s.g2.pause = 0; await store.run([['DEL', K.bell(s.gid)]]); break;
         case 'end': if (s.g2) { s.g2.winner = a.pid && players[a.pid] ? a.pid : null; s.g2.tiles = s.g2.tiles.map(() => 'o'); s.phase = 'win'; } break;
         default: throw new Error('Lệnh không hợp lệ: ' + cmd);
@@ -352,7 +356,12 @@ function makeEngine(store) {
     const key = headers['x-key'] || query.key || '';
     const isHost = key === hostKey();
     if (method === 'GET') {
-      if (query.v === 'host') { if (!isHost) return [401, { error: 'Sai mật khẩu ban tổ chức.' }]; return [200, await hostView()]; }
+      if (query.v === 'host') {
+        if (!isHost) return [401, { error: 'Sai mật khẩu ban tổ chức.' }];
+        if (hvCache && Date.now() - hvAt < 450) return [200, Object.assign({}, hvCache, { now: Date.now() })];
+        const hv = await hostView(); hv.aud = await AUD.hostPart(); hvCache = hv; hvAt = Date.now(); return [200, hv];
+      }
+      if (query.v === 'aud') return [200, Object.assign(await AUD.pubView(), { now: Date.now() }), null, { 'Cache-Control': 'public, max-age=0, s-maxage=1, stale-while-revalidate=1', 'CDN-Cache-Control': 'max-age=1', 'Vercel-CDN-Cache-Control': 'max-age=1' }];
       if (query.v === 'player') return [200, await playerView(query.pid, query.tok)];
       if (query.v === 'img') {
         if (!isHost) return [401, { error: 'Sai mật khẩu.' }];
@@ -368,7 +377,13 @@ function makeEngine(store) {
       case 'answer': return [200, await answer(b.pid, b.tok, b.c)];
       case 'star': return [200, await star(b.pid, b.tok)];
       case 'bell': return [200, await bell(b.pid, b.tok, b.text)];
-      case 'host': if (!isHost) return [401, { error: 'Sai mật khẩu ban tổ chức.' }]; await host(b.cmd, b); return [200, await hostView()];
+      case 'host': {
+        if (!isHost) return [401, { error: 'Sai mật khẩu ban tổ chức.' }];
+        if (['aqs', 'aqsSample', 'aopen', 'aoff', 'atime', 'aexcl', 'astart', 'anext', 'areveal', 'aend', 'areset', 'aredo'].includes(b.cmd)) await AUD.host(b.cmd, b); else await host(b.cmd, b);
+        hvCache = null; const hv = await hostView(); hv.aud = await AUD.hostPart(); return [200, hv];
+      }
+      case 'ajoin': return [200, await AUD.join(b.name, b.lop, b.pid, b.tok)];
+      case 'aans': return [200, await AUD.answer(b.pid, b.tok, b.c)];
       case 'login': return isHost ? [200, { ok: true }] : [401, { error: 'Sai mật khẩu ban tổ chức.' }];
     }
     return [400, { error: 'Yêu cầu không hợp lệ.' }];

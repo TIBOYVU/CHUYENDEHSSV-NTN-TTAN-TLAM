@@ -21,6 +21,10 @@ function makeMemory() {
       case 'HSETNX': { const m = H(k); if (m.has(String(a[0]))) return 0; m.set(String(a[0]), String(a[1])); return 1; }
       case 'HGET': { if (!alive(k)) return null; const m = kv.get(k); return m instanceof Map && m.has(String(a[0])) ? m.get(String(a[0])) : null; }
       case 'HDEL': { if (!alive(k)) return 0; return kv.get(k).delete(String(a[0])) ? 1 : 0; }
+      case 'HLEN': { if (!alive(k)) return 0; const v = kv.get(k); return v instanceof Map ? v.size : 0; }
+      case 'LPUSH': { if (!alive(k) || !Array.isArray(kv.get(k))) kv.set(k, []); const l = kv.get(k); for (const x of a) l.unshift(String(x)); return l.length; }
+      case 'LTRIM': { if (!alive(k)) return 'OK'; const l = kv.get(k); const st = +a[0], en = +a[1]; kv.set(k, l.slice(st, en < 0 ? l.length + en + 1 : en + 1)); return 'OK'; }
+      case 'LRANGE': { if (!alive(k)) return []; const l = kv.get(k); const st = +a[0], en = +a[1]; return l.slice(st, en < 0 ? l.length + en + 1 : en + 1); }
       case 'HGETALL': { if (!alive(k)) return []; const out = []; for (const [x, y] of kv.get(k)) out.push(x, y); return out; }
     }
     throw new Error('Lệnh chưa hỗ trợ: ' + op);

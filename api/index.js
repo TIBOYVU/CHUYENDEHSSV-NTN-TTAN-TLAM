@@ -10,7 +10,8 @@ module.exports = async (req, res) => {
     let body = req.body;
     if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = null; } }
     const hd = {}; for (const k in req.headers) hd[k.toLowerCase()] = req.headers[k];
-    const [code, data, type] = await engine.handle(req.method, req.query || {}, body, hd);
+    const [code, data, type, extra] = await engine.handle(req.method, req.query || {}, body, hd);
+    if (extra) for (const k in extra) res.setHeader(k, extra[k]);
     if (Buffer.isBuffer(data)) { res.statusCode = code; res.setHeader('Content-Type', type); return res.end(data); }
     res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(data));
   } catch (e) {

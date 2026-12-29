@@ -135,8 +135,8 @@ footer{font-size:10.5px;text-align:center;opacity:.78;padding:8px 14px calc(10px
 <header><div class="lg"><span><img src="/img/logo-ntn.png" alt="Logo Ngô Thời Nhiệm"></span><img class="d" src="/img/logo-doan.svg" alt="Huy hiệu Đoàn"></div><div class="t"><b>NGÀY HỘI HỌC SINH – SINH VIÊN 9/1</b><span>Trường TH – THCS – THPT Ngô Thời Nhiệm</span></div></header>
 <main id="app"></main>
 <div class="modal" id="bm"><div class="card">
- <div class="ttl">🔔 Rung chuông vàng</div>
- <div class="sub">Bức ảnh ẩn sau 9 ô là gì? Đoán đúng là chiến thắng, đoán sai sẽ dừng chân.</div>
+ <div class="ttl">🔔 Đoán hình ảnh bí mật</div>
+ <div class="sub">Bức ảnh ẩn sau 9 mảnh ghép là gì? Đoán đúng là chiến thắng. Đoán sai sẽ hết quyền đoán (vẫn được trả lời câu hỏi).</div>
  <div class="fld"><div class="inp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4l10-10-4-4L4 16v4z"/></svg><input id="bt" maxlength="120" placeholder="Nhập đáp án bức ảnh…" autocomplete="off"></div></div>
  <div class="err" id="be"></div>
  <button class="btn" id="bs">GỬI ĐÁP ÁN</button>
@@ -156,7 +156,7 @@ const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.class
 const ini=n=>{const w=String(n).trim().split(/\s+/);return (w[w.length-1]||'?')[0].toUpperCase();};
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
 function joinView(err){
- app.innerHTML=`<div class="fx"><div class="hero"><span class="k">TRÒ CHƠI SÂN KHẤU</span><h1>Tiếp lửa 9/1 &<br><em>Rung chuông vàng</em></h1></div>
+ app.innerHTML=`<div class="fx"><div class="hero"><span class="k">TRÒ CHƠI SÂN KHẤU</span><h1>Tiếp lửa 9/1 &<br><em>Đi tìm hình ảnh bí mật</em></h1></div>
  <div class="card"><div class="ttl">Vào thi</div><div class="sub">Nhập đúng họ tên và lớp. Tên của em sẽ hiện trên màn hình chiếu.</div>
  <div class="fld"><label>HỌ VÀ TÊN</label><div class="inp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><input id="nm" maxlength="40" placeholder="Ví dụ: Nguyễn Văn An" autocomplete="name"></div></div>
  <div class="fld"><label>LỚP</label><div class="kh" id="kh">${[6,7,8,9,10,11,12].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}</div>
@@ -180,7 +180,7 @@ function render(v){
  else if((ph==='q'||ph==='rv')&&v.q&&!v.q.inPlay){h=meBar(me)+`<div class="cen"><div class="pulse">${CLOCK}</div><div class="big">Câu hỏi dự phòng</div><div class="muted">Câu này dành cho các bạn đang bằng điểm. Em cùng theo dõi trên màn hình nhé.</div></div>`;}
  else if(ph==='q'){
   const q=v.q,locked=v.myAns!=null;
-  h=ring(`Câu ${q.n}/${q.total}`,q.set==='tb'?'CÂU HỎI DỰ PHÒNG':'TRÒ CHƠI 1 • TIẾP LỬA 9/1')+`<div class="qt">${esc(q.text)}</div>${opts(q,locked,v.myAns)}
+  h=ring(`Câu ${q.n}/${q.total}`,q.set==='tb'?'CÂU HỎI DỰ PHÒNG':'TRẠM 1 • TIẾP LỬA 9/1')+`<div class="qt">${esc(q.text)}</div>${opts(q,locked,v.myAns)}
   <button class="star ${v.starHere?'on':''} ${me.starUsed&&!v.starHere?'used':''}" id="st"><span class="ic">${STAR}</span><span><b>${v.starHere?'Đã bật ngôi sao ×2':me.starUsed?'Đã dùng ngôi sao hy vọng':'Ngôi sao hy vọng ×2'}</b><small>${v.starHere?'Đúng +20 • Sai −10':me.starUsed?'Mỗi bạn chỉ dùng 1 lần':'Chắc chắn đúng thì bật: đúng +20, sai −10'}</small></span></button>
   ${locked?`<div class="wait">Đã chọn <b>${LET[v.myAns]}</b> • chờ ban tổ chức công bố đáp án…</div>`:''}`;
  }
@@ -192,20 +192,20 @@ function render(v){
  else if(ph==='res'){
   const adv=(v.adv&&v.adv.length?v.adv:v.top)||[],tie=v.tie&&v.tie.pids.includes(ME.pid)&&!(v.adv&&v.adv.length),inTop=!tie&&adv.includes(ME.pid);
   h=meBar(me)+`<div class="cen"><div class="trophy">${tie?'⚖️':inTop?'🎉':'🌟'}</div><div class="big">${tie?'Bằng điểm!':inTop?'Chúc mừng em!':'Cảm ơn em!'}</div>
-  <div class="muted">${tie?'Em đang bằng điểm với bạn khác. Chuẩn bị trả lời câu hỏi dự phòng!':inTop?'Em có mặt trong 4 thí sinh vào trò chơi <b>Rung chuông vàng</b>.':'Em đã thi đấu rất sôi nổi. Hãy cổ vũ 4 bạn vào vòng trong nhé!'}</div>
+  <div class="muted">${tie?'Em đang bằng điểm với bạn khác. Chuẩn bị trả lời câu hỏi dự phòng!':inTop?'Em có mặt trong 4 thí sinh vào <b>Trạm 2 – Đi tìm hình ảnh bí mật</b>.':'Em đã thi đấu rất sôi nổi. Hãy cổ vũ 4 bạn vào vòng trong nhé!'}</div>
   <div class="rk"><div><b>${me.sc}</b><span>TỔNG ĐIỂM</span></div><div><b>${me.rank}/${me.n}</b><span>XẾP HẠNG</span></div></div></div>`;
  }
  else if(g){
-  if(ph==='win'){const w=g.winner===ME.pid;h=meBar(me)+`<div class="cen"><div class="trophy">${w?'🏆':'🔔'}</div><div class="big">${w?'Em đã chiến thắng!':'Rung chuông vàng'}</div><div class="muted">${g.winnerName?'Người chiến thắng: <b>'+esc(g.winnerName)+'</b>':'Trò chơi đã kết thúc.'}</div></div>`;}
-  else if(!g.fin){h=meBar(me)+`<div class="cen"><div class="pulse">${BELL.replace('#5a2d00','#FFE7A3')}</div><div class="big">Rung chuông vàng</div><div class="muted">4 bạn điểm cao nhất đang thi. Em cùng theo dõi và cổ vũ trên màn hình nhé!</div></div>`;}
-  else if(!g.alive){h=meBar(me)+`<div class="cen"><div class="trophy">🌟</div><div class="big">Em đã dừng chân</div><div class="muted">Cảm ơn em đã thi đấu hết mình. Hãy cổ vũ các bạn còn lại!</div></div>`;}
+  const me2=Object.assign({},me,g.fin?{sc:g.sc2}:{});
+  if(ph==='win'){const w=g.winner===ME.pid;h=meBar(me2)+`<div class="cen"><div class="trophy">${w?'🏆':'🖼️'}</div><div class="big">${w?'Em đã chiến thắng!':'Hình ảnh bí mật'}</div><div class="muted">${g.winnerName?'Người chiến thắng: <b>'+esc(g.winnerName)+'</b>':'Trò chơi đã kết thúc.'}</div></div>`;}
+  else if(!g.fin){h=meBar(me)+`<div class="cen"><div class="pulse">${BELL.replace('#5a2d00','#FFE7A3')}</div><div class="big">Đi tìm hình ảnh bí mật</div><div class="muted">4 bạn điểm cao nhất đang thi Trạm 2. Em cùng theo dõi và cổ vũ trên màn hình nhé!</div></div>`;}
   else{
    let body='',bellCls='';
-   if(g.bell)body=`<div class="cen"><div class="pulse">${BELL.replace('#5a2d00','#FFE7A3')}</div><div class="big">${g.bell.mine?'Em đã rung chuông!':esc(g.bell.name)+' đang rung chuông'}</div><div class="muted">Chờ ban tổ chức xác nhận đáp án…</div></div>`;
-   else if(ph==='g2q'&&g.isTurn){const locked=v.myAns!=null;body=ring(`Ô số ${v.q.tile}`,'LƯỢT CỦA EM')+`<div class="qt">${esc(v.q.text)}</div>${opts(v.q,locked,v.myAns)}${locked?`<div class="wait">Đã chọn <b>${LET[v.myAns]}</b> • chờ kết quả…</div>`:''}`;bellCls='sm';}
-   else if(ph==='g2rv'&&g.res&&g.res.pid===ME.pid)body=`<div class="cen"><div class="res ${g.res.ok?'ok':'no'}"><div class="h">${g.res.ok?'CHÍNH XÁC':'CHƯA ĐÚNG'}</div><div class="d" style="font-size:40px">${g.res.ok?'Mở ô số '+(v.q?v.q.tile:''):'Dừng chân'}</div><div class="a">${g.res.ok?'Nhìn kỹ phần ảnh vừa mở nhé!':'Cảm ơn em đã thi đấu hết mình.'}</div></div></div>`;
-   else body=`<div class="cen" style="flex:0;padding-top:4px"><div class="big" style="font-size:24px">${ph==='g2q'?'Bạn khác đang trả lời':'Chờ lượt tiếp theo'}</div><div class="muted">Đoán được bức ảnh thì bấm chuông bất cứ lúc nào. Đoán sai sẽ dừng chân.</div></div>`;
-   h=(ph==='g2q'&&g.isTurn&&!g.bell?'':meBar(me))+body+(g.res&&g.res.pid===ME.pid&&!g.res.ok&&ph==='g2rv'?'':`<div class="bellw"><button class="bell ${bellCls}" id="bell" ${g.bell?'disabled':''}>${BELL}<b>RUNG CHUÔNG<br>VÀNG</b></button></div>`);
+   if(g.bell)body=`<div class="cen"><div class="pulse">${BELL.replace('#5a2d00','#FFE7A3')}</div><div class="big">${g.bell.mine?'Em đã bấm chuông!':esc(g.bell.name)+' đang bấm chuông'}</div><div class="muted">Chờ ban tổ chức xác nhận đáp án…</div></div>`;
+   else if(ph==='g2q'){const locked=v.myAns!=null;body=ring(`Mảnh ghép số ${v.q.tile}`,g.isTurn?'LƯỢT CỦA EM • ĐÚNG +20':'TRẢ LỜI CÙNG • ĐÚNG +10')+`<div class="qt">${esc(v.q.text)}</div>${opts(v.q,locked,v.myAns)}${locked?`<div class="wait">Đã chọn <b>${LET[v.myAns]}</b> • chờ công bố…</div>`:''}`;bellCls='sm';}
+   else if(ph==='g2rv'&&g.mine){const m=g.mine;body=`<div class="cen"><div class="res ${m.ok?'ok':'no'}" style="${m.ok?'':'background:linear-gradient(160deg,#8a5a62,#4a1a24)'}"><div class="h">${m.ok?'CHÍNH XÁC':(m.c==null?'KHÔNG KỊP CHỌN':'CHƯA ĐÚNG')}</div><div class="d">${m.d?'+'+m.d:'0'}</div><div class="a">${g.res.ok?'Mảnh ghép số '+(v.q?v.q.tile:'')+' đã được mở. Nhìn kỹ nhé!':'Mảnh ghép chưa được mở.'}</div></div></div>`;}
+   else body=`<div class="cen" style="flex:0;padding-top:4px"><div class="big" style="font-size:24px">${g.isTurn?'Đến lượt em chọn mảnh ghép!':'Chờ câu hỏi tiếp theo'}</div><div class="muted">${g.isTurn?'Nói to số mảnh ghép em chọn (1 – 9).':'Mỗi câu hỏi cả 4 bạn đều trả lời. Đoán được hình ảnh thì bấm chuông.'}</div></div>`;
+   h=(ph==='g2q'&&!g.bell?'':meBar(me2))+body+(g.canBell?`<div class="bellw"><button class="bell ${bellCls}" id="bell" ${g.bell?'disabled':''}>${BELL}<b>BẤM CHUÔNG<br>ĐOÁN HÌNH</b></button></div>`:`<div class="wait" style="margin-top:14px">Em đã hết quyền đoán hình, vẫn tiếp tục trả lời để lấy điểm.</div>`);
   }
  }
  else h=meBar(me)+`<div class="cen"><div class="muted">Đang chờ…</div></div>`;

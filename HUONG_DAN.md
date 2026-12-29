@@ -11,6 +11,7 @@ Thiết kế – vận hành: Vũ Nguyễn Tùng Lâm (11A4)
 | `/` | Thí sinh (quét QR) | Nhập họ tên và lớp (khối 6 đến 12). Tối đa 6 bạn. |
 | `/bang.html` | Máy chiếu | Chỉ hiển thị, không có nút điều khiển. Nhập mật khẩu BTC, phím F để toàn màn hình. |
 | `/dieu-khien.html` | Kỹ thuật | Bảng điều khiển: mọi thao tác bấm ở đây (laptop thứ hai, máy tính bảng hoặc điện thoại). Phím Space bấm nút chính. |
+| `/khan-gia.html` | Khán giả (quét QR trên màn chiếu) | Trò chơi Ai là triệu phú cho khán giả, khoảng 200 người. |
 | `/in-qr.html` | In phiếu QR | 6 phiếu đánh số trên 1 trang A4, hoặc 1 phiếu lớn. Màn chiếu không hiện QR. |
 
 Mật khẩu ban tổ chức mặc định: `091950`. Nên đổi bằng biến môi trường `HSSV_KEY` trên Vercel.
@@ -45,7 +46,7 @@ Màn hình in ra địa chỉ dạng `http://192.168.x.x:8080/`. Mở `http://lo
 
 ## Luật đã cài
 
-**Trò chơi 1 – Tiếp lửa 9/1**
+**Trạm 1 – Tiếp lửa 9/1**
 - 20 câu, mỗi câu 15 giây. Hết giờ màn chiếu hiện "HẾT GIỜ" và đứng chờ.
 - Kỹ thuật bấm **Đưa ra kết quả**: ai đúng có dấu ✓ xanh, ai sai có dấu ✕ đỏ trên biểu tượng.
 - Đúng +10; sai hoặc không chọn: không bị trừ điểm.
@@ -55,19 +56,35 @@ Màn hình in ra địa chỉ dạng `http://192.168.x.x:8080/`. Mở `http://lo
 - Mỗi khối có một biểu tượng: 6 🐣, 7 🐰, 8 🦊, 9 🐼, 10 🐬, 11 🦁, 12 🦅 (sửa trong `public/js/common.js`). Biểu tượng sáng lên khi thí sinh đã chọn đáp án.
 - Sau câu 20 lấy 4 bạn điểm cao nhất. Bằng điểm ở ranh giới: tick lớp được làm câu dự phòng (tối đa 3 câu), hoặc chốt danh sách thủ công.
 
-**Trò chơi 2 – Rung chuông vàng**
-- 4 bạn chơi theo thứ tự khối thấp đến cao.
-- Đến lượt ai, thí sinh nói số ô, kỹ thuật bấm ô đó trên bảng điều khiển; câu hỏi hiện trên màn chiếu và điện thoại người đó (15 giây). Kỹ thuật bấm **Đưa ra kết quả** để chấm.
-- Đúng: mở ô. Sai hoặc hết giờ: dừng chân, ô giữ nguyên (chọn lại ô đó sẽ dùng câu dự phòng).
-- Mọi thí sinh còn thi đều có nút **Rung chuông vàng** bất cứ lúc nào: nhập đáp án hình → hiện lên màn chiếu, đồng hồ tạm dừng. Kỹ thuật bấm **Đúng** (mở toàn bộ hình, chiến thắng) hoặc **Sai** (thí sinh đó dừng chân).
-- Hình hiển thị trọn khung (không bị cắt), nền mờ phía sau. Hình mặc định: chân dung anh hùng Trần Văn Ơn. Có sẵn hình cuộc biểu tình 9/1/1950, hoặc tải ảnh khác ngay trên bảng điều khiển.
+**Trạm 2 – Đi tìm hình ảnh bí mật**
+- 4 bạn điểm cao nhất Trạm 1, chơi theo thứ tự khối thấp đến cao, điểm Trạm 2 tính từ 0.
+- Đến lượt ai, bạn đó nói số mảnh ghép, kỹ thuật bấm số đó. Cả 4 bạn cùng trả lời trên điện thoại (15 giây).
+- Kỹ thuật bấm **Đưa ra kết quả**: người được chọn đúng **+20** và mở mảnh ghép; 3 bạn còn lại đúng **+10**; sai không trừ điểm. Người được chọn sai thì mảnh ghép chưa mở (chọn lại sẽ dùng câu dự phòng).
+- Thí sinh bấm chuông đoán hình bất cứ lúc nào: kỹ thuật bấm **Đúng** (mở toàn bộ hình, chiến thắng) hoặc **Sai** (bạn đó hết quyền đoán hình nhưng vẫn trả lời câu hỏi lấy điểm).
+- Hình hiển thị trọn khung, nền mờ phía sau. Hình mặc định: chân dung anh hùng Trần Văn Ơn; có sẵn hình cuộc biểu tình 9/1/1950, hoặc tải ảnh khác trên bảng điều khiển.
+
+## Khán giả: Ai là triệu phú (5 lượt)
+
+1. Trên bảng điều khiển chọn tab **👥 Khán giả – Ai là triệu phú**. Dán bộ 5 câu hỏi theo mẫu (Câu 1: …, A. … B. … C. … D. …, Đáp án: X) rồi bấm **Lưu bộ câu hỏi**. Chỉnh thời gian mỗi câu (mặc định 20 giây).
+2. Bấm **📲 Mở trò chơi khán giả**: màn chiếu chuyển sang giao diện Ai là triệu phú với mã QR lớn (trang `/khan-gia.html`), số người tham gia tăng dần và tên người vừa vào.
+3. Khán giả nhập **họ tên thật có dấu** và lớp (giáo viên ghi GV). Hệ thống chặn biệt danh: họ phải là họ Việt có dấu, mỗi chữ phải là chữ tiếng Việt, không số, không ký hiệu; mỗi họ tên + lớp chỉ đăng ký 1 lần.
+4. **Bắt đầu lượt 1** → câu hỏi hiện trên màn chiếu và điện thoại, đếm ngược, đếm số người đã trả lời.
+5. **Đưa ra kết quả** → hiện đáp án đúng, phần trăm chọn từng đáp án; khoảng 4 giây sau màn chiếu hiện **người đúng nhanh nhất** (tên, lớp, số giây), dòng "MỜI BAN TỔ CHỨC TRAO QUÀ!", pháo giấy, và 4 người nhanh tiếp theo. Điện thoại người thắng hiện "BẠN ĐÚNG NHANH NHẤT! Mời lên sân khấu nhận quà".
+6. **Lượt tiếp theo** cho lượt 2 → 5, cuối cùng **Tổng kết** hiện danh sách 5 người nhận quà. Mặc định mỗi người chỉ nhận quà 1 lần (người đã nhận quà sẽ được bỏ qua, quà chuyển cho người nhanh kế tiếp); tắt được trong cài đặt.
+7. **Về chương trình chính** để quay lại Trạm 1 – 2. Nút **Làm lại lượt này** dùng khi có sự cố.
+
+Tốc độ tính theo thời điểm máy chủ nhận đáp án (từ lúc câu hỏi bắt đầu).
+
+**Sức chứa 200 người:** điện thoại khán giả đọc chung một trạng thái được bộ đệm CDN của Vercel giữ 1 giây, nên dù 200 máy cùng mở, máy chủ chỉ phải đọc Redis khoảng 1 lần mỗi giây. Ghi vào Redis chỉ xảy ra khi vào chơi (khoảng 200 × 3 lệnh) và khi chọn đáp án (200 × 3 lệnh mỗi lượt). Một lần chơi đủ 5 lượt dùng khoảng 10.000 lệnh Upstash. Đã thử 200 người chơi giả lập trên máy: vào chơi hết trong 0,2 giây, 5 lượt đều nhận đủ 200 đáp án, chọn đúng người nhanh nhất, không trùng người nhận quà.
+
+**Hạn mức Upstash miễn phí:** 500.000 lệnh/tháng. Cả chương trình (Trạm 1, Trạm 2, khán giả, 3 trang ban tổ chức cùng mở) dùng khoảng 100.000 – 150.000 lệnh cho 45 phút. Nếu tập dượt nhiều lần trong tháng, nên thêm thẻ để chuyển sang Pay as you go (0,2 USD cho 100.000 lệnh) để không bị ngắt giữa chương trình.
 
 ## Tạo không khí cho khán giả
 
 - **Ra mắt thí sinh:** ở sảnh chờ bấm **🎤 Ra mắt thí sinh**. Màn chiếu gọi từng bạn (tên, lớp, tiếng trống, vỗ tay), mỗi bạn khoảng 3 giây, cuối cùng hiện cả 6 bạn và chữ "SẴN SÀNG!". Sau đó bấm **▶ Bắt đầu trò chơi 1**.
 - **Sau mỗi câu:** hiện số bạn chọn A, B, C, D và người trả lời đúng nhanh nhất (⚡ và số giây). Bảng điểm có chuỗi đúng từ 3 câu (🔥) và tự xếp lại theo thứ hạng.
 - **Nhạc nền** (thư mục `public/audio`): nhạc vui ở sảnh chờ và bảng kết quả, nhạc hồi hộp 15 giây mỗi câu, nhạc căng thẳng khi có người rung chuông và lúc chọn ô, nhạc chiến thắng khi kết thúc. Nút **🎵 Nhạc** trên bảng điều khiển để tắt/bật nhạc ở màn chiếu.
-- **Khán giả đoán hình** (trò chơi 2): bấm **👥 Mời khán giả đoán hình** khi các thí sinh bế tắc hoặc đã dừng chân hết. Màn chiếu hiện dòng mời khán giả giơ tay. Khán giả đoán đúng thì bấm **✔ Khán giả đoán đúng – mở hình**, màn chiếu mở toàn bộ ảnh và hiện "KHÁN GIẢ ĐOÁN ĐÚNG!". Nhớ chuẩn bị quà cho khán giả.
+- **Khán giả đoán hình** (Trạm 2): bấm **👥 Mời khán giả đoán hình** khi các thí sinh bế tắc hoặc đã dừng chân hết. Màn chiếu hiện dòng mời khán giả giơ tay. Khán giả đoán đúng thì bấm **✔ Khán giả đoán đúng – mở hình**, màn chiếu mở toàn bộ ảnh và hiện "KHÁN GIẢ ĐOÁN ĐÚNG!". Nhớ chuẩn bị quà cho khán giả.
 
 ## Sửa câu hỏi
 
