@@ -379,7 +379,7 @@ function makeEngine(store) {
       case 'bell': return [200, await bell(b.pid, b.tok, b.text)];
       case 'host': {
         if (!isHost) return [401, { error: 'Sai mật khẩu ban tổ chức.' }];
-        if (['aqs', 'aqsSample', 'aopen', 'aoff', 'atime', 'aexcl', 'astart', 'anext', 'areveal', 'aend', 'areset', 'aredo'].includes(b.cmd)) await AUD.host(b.cmd, b); else await host(b.cmd, b);
+        if (['aqs', 'aqsSample', 'aopen', 'aoff', 'atime', 'aexcl', 'astart', 'anext', 'areveal', 'aend', 'areset', 'areplay', 'aredo'].includes(b.cmd)) await AUD.host(b.cmd, b); else await host(b.cmd, b);
         hvCache = null; const hv = await hostView(); hv.aud = await AUD.hostPart(); return [200, hv];
       }
       case 'ajoin': return [200, await AUD.join(b.name, b.lop, b.pid, b.tok)];

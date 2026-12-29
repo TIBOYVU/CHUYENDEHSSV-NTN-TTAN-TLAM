@@ -70,8 +70,9 @@ Màn hình in ra địa chỉ dạng `http://192.168.x.x:8080/`. Mở `http://lo
 3. Khán giả nhập **họ tên thật có dấu** và lớp (giáo viên ghi GV). Hệ thống chặn biệt danh: họ phải là họ Việt có dấu, mỗi chữ phải là chữ tiếng Việt, không số, không ký hiệu; mỗi họ tên + lớp chỉ đăng ký 1 lần.
 4. **Bắt đầu lượt 1** → câu hỏi hiện trên màn chiếu và điện thoại, đếm ngược, đếm số người đã trả lời.
 5. **Đưa ra kết quả** → hiện đáp án đúng, phần trăm chọn từng đáp án; khoảng 4 giây sau màn chiếu hiện **người đúng nhanh nhất** (tên, lớp, số giây), dòng "MỜI BAN TỔ CHỨC TRAO QUÀ!", pháo giấy, và 4 người nhanh tiếp theo. Điện thoại người thắng hiện "BẠN ĐÚNG NHANH NHẤT! Mời lên sân khấu nhận quà".
-6. **Lượt tiếp theo** cho lượt 2 → 5, cuối cùng **Tổng kết** hiện danh sách 5 người nhận quà. Mặc định mỗi người chỉ nhận quà 1 lần (người đã nhận quà sẽ được bỏ qua, quà chuyển cho người nhanh kế tiếp); tắt được trong cài đặt.
-7. **Về chương trình chính** để quay lại Trạm 1 – 2. Nút **Làm lại lượt này** dùng khi có sự cố.
+6. **Lượt tiếp theo** cho lượt 2 → 5, cuối cùng **Tổng kết** hiện danh sách 5 người nhận quà. Mặc định mỗi lượt tính riêng: ai đúng nhanh nhất lượt đó thì thắng, kể cả người đã thắng lượt trước. Muốn mỗi người chỉ nhận quà 1 lần thì bấm nút cài đặt để đổi.
+7. Khán giả chỉ quét mã và nhập tên **một lần**, chơi được cả 5 lượt. Nút **🔄 Chơi lại từ lượt 1 (giữ người chơi)** xóa kết quả, giữ nguyên danh sách người đã vào. Nút **🗑 Xóa danh sách khán giả** xóa hẳn, mọi người phải quét lại.
+8. **Về chương trình chính** để quay lại Trạm 1 – 2. Nút **Làm lại lượt này** dùng khi có sự cố.
 
 Tốc độ tính theo thời điểm máy chủ nhận đáp án (từ lúc câu hỏi bắt đầu).
 

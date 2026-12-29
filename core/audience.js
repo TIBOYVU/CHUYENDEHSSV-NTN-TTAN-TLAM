@@ -68,8 +68,8 @@ function parseQuestions(text) {
 
 function makeAudience(store) {
   const K = { st: P + 'aud', qs: P + 'audqs', pl: P + 'aup', nm: P + 'aun', recent: P + 'aur', lock: P + 'audlock', ans: (g, i) => `${P}aua:${g}:${i}` };
-  const fresh = () => ({ gid: rid(5), phase: 'off', qi: -1, qStart: 0, deadline: 0, qtime: 20000, excl: true, winners: [], top: [], dist: null, nAns: 0, nOk: 0 });
-  async function getSt() { const r = await store.run([['GET', K.st]]); return J(r[0]) || fresh(); }
+  const fresh = () => ({ gid: rid(5), phase: 'off', qi: -1, qStart: 0, deadline: 0, qtime: 20000, excl: false, run: 0, winners: [], top: [], dist: null, nAns: 0, nOk: 0 });
+  async function getSt() { const r = await store.run([['GET', K.st]]); const st = J(r[0]) || fresh(); if (st.run === undefined) { st.run = 0; st.excl = false; } return st; }
   async function getQs() { const r = await store.run([['GET', K.qs]]); return J(r[0]) || SAMPLE; }
   async function withLock(fn) {
     for (let i = 0; i < 25; i++) {
@@ -82,9 +82,9 @@ function makeAudience(store) {
   // trạng thái công khai (dùng chung cho mọi điện thoại khán giả; được lưu đệm 1 giây)
   async function pubView() {
     const st = await getSt();
-    const out = { phase: st.phase, qi: st.qi, deadline: st.deadline, qtime: st.qtime, winners: st.winners.map(w => ({ pid: w.pid, name: w.name, lop: w.lop, t: w.t, qi: w.qi })), gid: st.gid };
+    const out = { phase: st.phase, qi: st.qi, deadline: st.deadline, qtime: st.qtime, winners: st.winners.map(w => ({ pid: w.pid, name: w.name, lop: w.lop, t: w.t, qi: w.qi })), gid: st.gid, run: st.run || 0 };
     const qs = await getQs(); out.total = qs.length;
-    const r = await store.run([['HLEN', K.pl]].concat(st.phase === 'q' ? [['HLEN', K.ans(st.gid, st.qi)]] : []));
+    const r = await store.run([['HLEN', K.pl]].concat(st.phase === 'q' ? [['HLEN', K.ans(st.gid + '.' + (st.run || 0), st.qi)]] : []));
     out.nPlayers = r[0]; if (st.phase === 'q') out.nAns = r[1];
     if ((st.phase === 'q' || st.phase === 'rv') && qs[st.qi]) { out.q = { text: qs[st.qi].q, o: qs[st.qi].o }; }
     if (st.phase === 'rv') { out.a = qs[st.qi].a; out.dist = st.dist; out.top = st.top; out.nAns = st.nAns; out.nOk = st.nOk; }
@@ -92,7 +92,7 @@ function makeAudience(store) {
   }
   async function hostPart() {
     const st = await getSt(); const qs = await getQs();
-    const r = await store.run([['HLEN', K.pl], ['LRANGE', K.recent, 0, 9]].concat(st.phase === 'q' ? [['HLEN', K.ans(st.gid, st.qi)]] : []));
+    const r = await store.run([['HLEN', K.pl], ['LRANGE', K.recent, 0, 9]].concat(st.phase === 'q' ? [['HLEN', K.ans(st.gid + '.' + (st.run || 0), st.qi)]] : []));
     return { st, qs, nPlayers: r[0], recent: (r[1] || []).map(x => J(x)).filter(Boolean), nAns: st.phase === 'q' ? r[2] : st.nAns };
   }
   async function join(nameRaw, lopRaw, pid, tok) {
@@ -115,7 +115,7 @@ function makeAudience(store) {
     if (st.phase !== 'q') throw new Error('Hiện chưa có câu hỏi.');
     if (now > st.deadline + GRACE) throw new Error('Hết giờ!');
     const t = now - st.qStart;
-    const w = await store.run([['HSETNX', K.ans(st.gid, st.qi), pid, JSON.stringify({ c, t, n: p.name, l: p.lop })], ['EXPIRE', K.ans(st.gid, st.qi), TTL]]);
+    const w = await store.run([['HSETNX', K.ans(st.gid + '.' + (st.run || 0), st.qi), pid, JSON.stringify({ c, t, n: p.name, l: p.lop })], ['EXPIRE', K.ans(st.gid + '.' + (st.run || 0), st.qi), TTL]]);
     if (!w[0]) throw new Error('Bạn đã chọn đáp án cho câu này.');
     return { ok: true, t, now };
   }
@@ -136,7 +136,7 @@ function makeAudience(store) {
         }
         case 'areveal': {
           if (st.phase !== 'q') return false;
-          const r = await store.run([['HGETALL', K.ans(st.gid, st.qi)]]); const m = hmap(r[0]);
+          const r = await store.run([['HGETALL', K.ans(st.gid + '.' + (st.run || 0), st.qi)]]); const m = hmap(r[0]);
           const q = qs[st.qi]; const dist = [0, 0, 0, 0]; const ok = [];
           for (const id in m) { const x = J(m[id]); if (!x) continue; dist[x.c]++; if (x.c === q.a) ok.push({ pid: id, name: x.n, lop: x.l, t: x.t }); }
           ok.sort((x, y) => x.t - y.t);
@@ -147,7 +147,11 @@ function makeAudience(store) {
           st.phase = 'rv'; st.revealAt = now; break;
         }
         case 'aend': st.phase = 'end'; break;
-        case 'areset': {
+        case 'areplay': { // chơi lại từ lượt 1, GIỮ danh sách khán giả đã vào
+          const n = fresh(); n.gid = st.gid; n.run = (st.run || 0) + 1; n.qtime = st.qtime; n.excl = st.excl; n.phase = st.phase === 'off' ? 'off' : 'lobby';
+          Object.keys(st).forEach(k => delete st[k]); Object.assign(st, n); break;
+        }
+        case 'areset': { // xóa hẳn danh sách khán giả (mọi người phải quét lại)
           const n = fresh(); n.qtime = st.qtime; n.excl = st.excl; n.phase = st.phase === 'off' ? 'off' : 'lobby';
           await store.run([['DEL', K.pl], ['DEL', K.nm], ['DEL', K.recent]]);
           Object.keys(st).forEach(k => delete st[k]); Object.assign(st, n); break;
@@ -155,7 +159,7 @@ function makeAudience(store) {
         case 'aredo': { // làm lại lượt hiện tại (xóa đáp án lượt này)
           if (st.qi < 0) return false;
           if (st.phase === 'rv' && st.winners.length && st.winners[st.winners.length - 1].qi === st.qi) st.winners.pop();
-          await store.run([['DEL', K.ans(st.gid, st.qi)]]); st.phase = 'q'; st.qStart = now; st.deadline = now + st.qtime; st.top = []; st.dist = null; break;
+          await store.run([['DEL', K.ans(st.gid + '.' + (st.run || 0), st.qi)]]); st.phase = 'q'; st.qStart = now; st.deadline = now + st.qtime; st.top = []; st.dist = null; break;
         }
         default: throw new Error('Lệnh không hợp lệ: ' + cmd);
       }

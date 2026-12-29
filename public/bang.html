@@ -352,17 +352,17 @@ function audOn(){return D&&D.aud&&D.aud.st&&D.aud.st.phase!=='off';}
 function renderAud(pv){const A=D.aud,st=A.st,ph=st.phase,qs=A.qs,P0=pv&&pv.aud?pv.aud.st:null;
  $('aud').classList.add('show');document.querySelectorAll('#aud .av').forEach(v=>v.classList.toggle('on',v.id==='a-'+(ph==='rv'?'q':ph)));
  if(ph==='lobby'){if(!audQR){const url=location.origin+'/khan-gia.html';const q=qrcode(0,'M');q.addData(url);q.make();$('aqr').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});$('aurl').textContent=url.replace(/^https?:\/\//,'');audQR=true;}
-  $('arules').innerHTML=`<li>${qs.length} lượt, mỗi lượt 1 câu hỏi, ${Math.round(st.qtime/1000)} giây</li><li>Trả lời <b style="color:var(--gold2)">đúng nhanh nhất</b> nhận quà ngay</li><li>${st.excl?'Mỗi người nhận quà tối đa 1 lần':'Có thể nhận quà nhiều lần'}</li>`;
+  $('arules').innerHTML=`<li>${qs.length} lượt, mỗi lượt 1 câu hỏi, ${Math.round(st.qtime/1000)} giây</li><li>Trả lời <b style="color:var(--gold2)">đúng nhanh nhất</b> nhận quà ngay</li><li>${st.excl?'Mỗi người nhận quà tối đa 1 lần':'Mỗi lượt tính riêng, vào 1 lần chơi đủ các lượt'}</li>`;
   const np=$('anp');const cur=+np.textContent||0;if(A.nPlayers!==cur){np.textContent=A.nPlayers;np.animate([{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:400});}
   const tk=(A.recent||[]).slice(0,10).map(r=>esc(r.name)+' • '+esc(r.lop)).join('|');if($('atick').dataset.k!==tk){$('atick').dataset.k=tk;$('atick').innerHTML=(A.recent||[]).slice(0,10).map(r=>`<div>👋 ${esc(r.name)} – ${esc(r.lop)}</div>`).join('');if(P0&&A.nPlayers>(pv.aud.nPlayers||0))SFX.pop();}}
  if(ph==='q'||ph==='rv'){const q=qs[st.qi];$('alv').textContent=`LƯỢT ${st.qi+1}/${qs.length}`;$('aqtext').textContent=q.q;
-  const newQ=!P0||P0.phase!=='q'||P0.qi!==st.qi;
+  const newQ=!P0||P0.phase!=='q'||P0.qi!==st.qi||(P0.run||0)!==(st.run||0);
   if(newQ&&ph==='q'){$('aopts').innerHTML=q.o.map((o,i)=>`<div class="aow"><div class="aop"><span class="pc2"></span><b>${LET[i]}:</b><span style="position:relative">${esc(o)}</span><span class="pv2"></span></div></div>`).join('');$('awin').classList.remove('show');awinShownFor='';SFX.whoosh();}
   if($('aopts').children.length!==4)$('aopts').innerHTML=q.o.map((o,i)=>`<div class="aow"><div class="aop"><span class="pc2"></span><b>${LET[i]}:</b><span style="position:relative">${esc(o)}</span><span class="pv2"></span></div></div>`).join('');
   $('aopts').classList.toggle('rv',ph==='rv');$('aring').style.visibility=ph==='q'?'visible':'hidden';
   const n=A.nAns||0;$('aanst').textContent=ph==='q'?`${n} / ${A.nPlayers} người đã trả lời`:`${st.nOk||0} / ${st.nAns||0} người trả lời đúng`;$('aantr').style.width=(A.nPlayers?100*(ph==='q'?n:(st.nOk||0))/Math.max(1,ph==='q'?A.nPlayers:st.nAns):0)+'%';
   if(ph==='rv'){const tot=Math.max(1,st.nAns||0);[...$('aopts').children].forEach((c,i)=>{c.classList.toggle('ok',i===q.a);const pct=Math.round(100*(st.dist?st.dist[i]:0)/tot);c.querySelector('.pc2').style.width=pct+'%';c.querySelector('.pv2').textContent=pct+'%';});
-   const key=st.gid+'-'+st.qi;if(awinShownFor!==key){awinShownFor=key;if(P0&&P0.phase==='q')SFX.drum(()=>SFX.correct());
+   const key=st.gid+'-'+(st.run||0)+'-'+st.qi;if(awinShownFor!==key){awinShownFor=key;if(P0&&P0.phase==='q')SFX.drum(()=>SFX.correct());
     setTimeout(()=>{const w=st.top&&st.top[0];$('awk').textContent=w?`LƯỢT ${st.qi+1} • NGƯỜI ĐÚNG NHANH NHẤT`:`LƯỢT ${st.qi+1}`;
      $('awn').textContent=w?w.name:'Chưa có ai trả lời đúng';$('awl').textContent=w?'Lớp '+w.lop:'';$('awt').textContent=w?`⚡ ${(w.t/1000).toFixed(2).replace('.',',')} giây`:'';$('awg').style.display=w?'':'none';
      $('awo').innerHTML=(st.top||[]).slice(1,5).map((x,i)=>`<div>${i+2}. ${esc(x.name)} – ${esc(x.lop)} (${(x.t/1000).toFixed(2).replace('.',',')}s)</div>`).join('');
