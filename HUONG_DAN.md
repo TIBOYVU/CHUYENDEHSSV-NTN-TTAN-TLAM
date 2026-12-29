@@ -50,9 +50,9 @@ Màn hình in ra địa chỉ dạng `http://192.168.x.x:8080/`. Mở `http://lo
 - 20 câu, mỗi câu 15 giây. Hết giờ màn chiếu hiện "HẾT GIỜ" và đứng chờ.
 - Kỹ thuật bấm **Đưa ra kết quả**: ai đúng có dấu ✓ xanh, ai sai có dấu ✕ đỏ trên biểu tượng.
 - Đúng +10; sai hoặc không chọn: không bị trừ điểm.
-- Ngôi sao hy vọng (mỗi bạn 1 lần cho cả 20 câu và 3 câu dự phòng): đúng +20, sai hoặc không chọn −10. Màn chiếu hiện "Học sinh … lớp … đã dùng ngôi sao hy vọng cho câu hỏi này".
+- Ngôi sao hy vọng (mỗi bạn 1 lần cho cả 20 câu và 3 câu dự phòng): đúng +20, sai hoặc không chọn −10. Đầu mỗi câu có **8 giây chọn ngôi sao**: màn chiếu và điện thoại chỉ hiện đề, chưa hiện A B C D; ai bật ngôi sao thì tên hiện ngay trên màn chiếu. Hết 8 giây đáp án mới hiện và bắt đầu đếm 15 giây. Kỹ thuật có thể bấm **⏩ Hiện đáp án ngay** để bỏ qua. Sau khi đáp án đã hiện thì không bật ngôi sao được nữa.
 - Không tự sang câu: kỹ thuật bấm **Câu tiếp theo**.
-- Bảng điểm chỉ hiện khi kỹ thuật bấm **📊 Hiện bảng điểm lên màn chiếu** (bấm lại để ẩn).
+- Bảng xếp hạng bật/tắt bất cứ lúc nào bằng nút **📊 Bảng xếp hạng** trên thanh trên cùng (hoặc phím **B**). Khi đang hỏi: bảng thu gọn hiện bên phải màn chiếu (Trạm 2: thẻ thí sinh có số thứ hạng). Khi đã công bố đáp án, chưa sang câu tiếp: khoảng 3,5 giây sau bảng hiện toàn màn hình, xếp lại thứ tự có hoạt ảnh, điểm cộng/trừ và mũi tên lên/xuống hạng. Bảng giữ trạng thái bật qua các câu cho đến khi tắt.
 - Mỗi khối có một biểu tượng: 6 🐣, 7 🐰, 8 🦊, 9 🐼, 10 🐬, 11 🦁, 12 🦅 (sửa trong `public/js/common.js`). Biểu tượng sáng lên khi thí sinh đã chọn đáp án.
 - Sau câu 20 lấy 4 bạn điểm cao nhất. Bằng điểm ở ranh giới: tick lớp được làm câu dự phòng (tối đa 3 câu), hoặc chốt danh sách thủ công.
 

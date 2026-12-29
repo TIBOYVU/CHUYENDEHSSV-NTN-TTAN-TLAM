@@ -8,6 +8,7 @@ const { makeAudience } = require('./audience');
 
 const P = 'hssv9:';                // tiền tố khóa trong Redis
 const QTIME = +process.env.HSSV_QTIME || 15000;               // 15 giây mỗi câu
+const STARTIME = +process.env.HSSV_STARTIME || 8000;          // 8 giây chọn ngôi sao hy vọng TRƯỚC khi hiện đáp án
 const GRACE = 1200;                // chấp nhận đáp án trễ do mạng (ms)
 const AUTO_GAP = +process.env.HSSV_GAP || 6000;             // tự sang câu sau khi công bố đáp án (ms)
 const MAXP = 6;
@@ -143,7 +144,7 @@ function makeEngine(store) {
     // Không tự công bố, không tự sang câu: kỹ thuật bấm trên bảng điều khiển.
     return null;
   }
-  function startQ(s, set, qi) { s.board = false; s.phase = 'q'; s.set = set; s.qi = qi; s.qStart = Date.now(); s.deadline = s.qStart + QTIME; s.last = {}; }
+  function startQ(s, set, qi) { const now = Date.now(); s.phase = 'q'; s.set = set; s.qi = qi; s.starEnd = now + STARTIME; s.qStart = s.starEnd; s.deadline = s.qStart + QTIME; s.last = {}; }
   function nextG1(s) {
     if (s.set === 'main' && s.qi < QS.G1.length - 1) startQ(s, 'main', s.qi + 1);
     else s.phase = 'res';
@@ -158,7 +159,7 @@ function makeEngine(store) {
     const t = await tick(st, all);
     if (t) { st = t; all = await loadAll(st); }
     const { players, ans, stars, bell } = all;
-    const out = { now: Date.now(), st, players: pubPlayers(players), qtime: QTIME, total: QS.G1.length, tbTotal: QS.G1_TB.length };
+    const out = { now: Date.now(), st, players: pubPlayers(players), qtime: QTIME, startime: STARTIME, total: QS.G1.length, tbTotal: QS.G1_TB.length };
     if (st.phase === 'q' || st.phase === 'rv') {
       const q = qOf(st.set, st.qi); out.q = q; out.answered = Object.keys(ans); out.choices = Object.fromEntries(Object.entries(ans).map(([k, v]) => [k, v.c]));
       const k = qkey(st); out.starNow = Object.keys(stars).filter(id => stars[id] === k);
@@ -188,11 +189,11 @@ function makeEngine(store) {
     const me = players[pid];
     if (!me || me.tok !== tok) return { now: Date.now(), gone: true, phase: st.phase };
     const r = ranking(st, players); const rank = r.findIndex(x => x.pid === pid) + 1;
-    const out = { now: Date.now(), qtime: QTIME, phase: st.phase, me: { name: me.name, lop: me.lop, khoi: me.khoi, sc: st.sc[pid] || 0, rank, n: r.length, starUsed: !!stars[pid] }, nPlayers: r.length };
+    const out = { now: Date.now(), qtime: QTIME, startime: STARTIME, phase: st.phase, me: { name: me.name, lop: me.lop, khoi: me.khoi, sc: st.sc[pid] || 0, rank, n: r.length, starUsed: !!stars[pid] }, nPlayers: r.length };
     if (st.phase === 'q' || st.phase === 'rv') {
       const q = qOf(st.set, st.qi);
       const inPlay = st.set === 'main' || st.tbp.includes(pid);
-      out.q = { set: st.set, n: st.qi + 1, total: st.set === 'main' ? QS.G1.length : QS.G1_TB.length, o: q.o, text: q.q, deadline: st.deadline, inPlay };
+      out.q = { set: st.set, n: st.qi + 1, total: st.set === 'main' ? QS.G1.length : QS.G1_TB.length, o: q.o, text: q.q, deadline: st.deadline, starEnd: st.starEnd || 0, inPlay };
       out.myAns = ans[pid] ? ans[pid].c : null;
       out.starHere = stars[pid] === qkey(st);
       if (st.phase === 'rv') { out.last = st.last[pid] || null; out.correct = q.a; }
@@ -240,7 +241,8 @@ function makeEngine(store) {
       if (st.g2.pause) throw new Error('Đang tạm dừng vì có người bấm chuông.');
     } else throw new Error('Hiện chưa có câu hỏi.');
     if (now > st.deadline + GRACE) throw new Error('Hết giờ!');
-    const r = await store.run([['HSETNX', K.ans(st.gid, qkey(st)), pid, JSON.stringify({ c, t: now - st.qStart })], ['EXPIRE', K.ans(st.gid, qkey(st)), TTL]]);
+    if (st.phase === 'q' && st.starEnd && now < st.starEnd - 400) throw new Error('Chờ hiện đáp án A B C D nhé!');
+    const r = await store.run([['HSETNX', K.ans(st.gid, qkey(st)), pid, JSON.stringify({ c, t: Math.max(0, now - st.qStart) })], ['EXPIRE', K.ans(st.gid, qkey(st)), TTL]]);
     if (!r[0]) throw new Error('Bạn đã chọn đáp án cho câu này.');
     return { ok: true };
   }
@@ -248,7 +250,7 @@ function makeEngine(store) {
     await auth(pid, tok); const st = await getState(); const now = Date.now();
     if (st.phase !== 'q') throw new Error('Chỉ dùng ngôi sao khi câu hỏi đang chạy.');
     if (st.set === 'tb' && !st.tbp.includes(pid)) throw new Error('Bạn không tham gia câu dự phòng.');
-    if (now > st.deadline) throw new Error('Hết giờ!');
+    if (st.starEnd ? now > st.starEnd + 600 : now > st.deadline) throw new Error('Đã hết thời gian chọn ngôi sao. Ngôi sao chỉ bật được trước khi hiện đáp án.');
     const r = await store.run([['HSETNX', K.star(st.gid), pid, qkey(st)], ['EXPIRE', K.star(st.gid), TTL]]);
     if (!r[0]) throw new Error('Bạn đã dùng ngôi sao hy vọng rồi.');
     return { ok: true };
@@ -285,6 +287,7 @@ function makeEngine(store) {
       switch (cmd) {
         case 'kick': if (a.pid) await store.run([['HDEL', K.pl, a.pid]]); delete s.sc[a.pid]; break;
         case 'auto': s.auto = !s.auto; break;
+        case 'opts': if (s.phase !== 'q' || !s.starEnd || now >= s.starEnd) return false; s.starEnd = now; s.qStart = now; s.deadline = now + QTIME; break;
         case 'board': s.board = a.on === undefined ? !s.board : !!a.on; break;
         case 'music': s.music = s.music === false; break;
         case 'intro': if (Object.keys(players).length < 1) throw new Error('Chưa có thí sinh.'); s.phase = 'intro'; s.introAt = now; break;

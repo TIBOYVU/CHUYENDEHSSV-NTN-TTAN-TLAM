@@ -16,6 +16,7 @@ header img{width:40px;height:40px;border-radius:10px;background:#fff;padding:3px
 header .t b{display:block;font-size:16px;letter-spacing:.04em}header .t span{font-size:12px;color:var(--mut)}
 .chip{padding:6px 14px;border-radius:99px;font-weight:800;font-size:13px;letter-spacing:.06em;background:rgba(246,196,83,.15);color:var(--gold2);border:1px solid rgba(246,196,83,.35)}
 .sp{flex:1}
+.hb.on{background:#F6C453;color:#3a2300;border-color:#F6C453}
 .hb{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-weight:700;font-size:14px;text-decoration:none;color:#fff}
 .hb:hover{background:rgba(255,255,255,.14)}
 main{display:grid;grid-template-columns:minmax(380px,1fr) minmax(420px,1.25fr);gap:18px;padding:18px 22px 30px;max-width:1500px;margin:0 auto}
@@ -79,7 +80,7 @@ textarea{width:100%;min-height:220px;font:inherit;font-size:14px;line-height:1.5
 </head>
 <body>
 <header><img src="/img/logo-ntn.png" alt=""><div class="t"><b>BẢNG ĐIỀU KHIỂN</b><span>Ngày hội HSSV 9/1 • Ngô Thời Nhiệm</span></div><span class="chip" id="chip">…</span><span class="sp"></span>
- <a class="hb" href="/bang.html" target="_blank">🖥 Mở màn chiếu</a><a class="hb" href="/in-qr.html" target="_blank">🖨 In mã QR</a><button class="hb" id="mus">🎵 Nhạc</button><button class="hb" id="aexit" style="display:none;background:#c8102e;border-color:#ff8a96">✕ Thoát Ai nhanh tay</button></header>
+ <a class="hb" href="/bang.html" target="_blank">🖥 Mở màn chiếu</a><a class="hb" href="/in-qr.html" target="_blank">🖨 In mã QR</a><button class="hb" id="brd">📊 Bảng xếp hạng</button><button class="hb" id="mus">🎵 Nhạc</button><button class="hb" id="aexit" style="display:none;background:#c8102e;border-color:#ff8a96">✕ Thoát Ai nhanh tay</button></header>
 <main>
  <section class="card"><div class="row" style="margin-bottom:14px"><button class="sm" id="tabA">🎤 Thí sinh (Trạm 1 – 2)</button><button class="sm" id="tabB">⚡ Khán giả – Ai nhanh tay</button></div><h3>ĐIỀU KHIỂN</h3><div id="ctl"></div>
   <div class="danger row"><button class="sm" data-c="reset">↺ Chơi lại (giữ thí sinh)</button><button class="sm red" data-c="resetAll">🗑 Xóa hết thí sinh</button></div></section>
@@ -134,15 +135,15 @@ function render(force){
  $('tabA').classList.toggle('tabon',TAB==='A');$('tabB').classList.toggle('tabon',TAB==='B');
  const aon=D.aud&&D.aud.st.phase!=='off';$('aexit').style.display=aon?'':'none';
  if(TAB==='B'&&D.aud){renderAudCtl();return;}
- const st=D.st,ph=st.phase,g=st.g2,ps=D.players;$('chip').textContent=PH[ph]||ph;$('mus').textContent=st.music===false?'🔇 Nhạc: TẮT':'🎵 Nhạc: BẬT';
+ const st=D.st,ph=st.phase,g=st.g2,ps=D.players;$('chip').textContent=PH[ph]||ph;$('mus').textContent=st.music===false?'🔇 Nhạc: TẮT':'🎵 Nhạc: BẬT';$('brd').textContent=st.board?'📊 Bảng xếp hạng: ĐANG HIỆN':'📊 Hiện bảng xếp hạng';$('brd').classList.toggle('on',!!st.board);
  let h='',q=null;primary=null;
- const boardBtn=`<button class="big ghost ${st.board?'on':''}" data-c="board">📊 ${st.board?'Ẩn bảng điểm trên màn chiếu':'Hiện bảng điểm lên màn chiếu'}</button>`;
+ const boardBtn=`<button class="big ghost ${st.board?'on':''}" data-c="board">📊 ${st.board?'Ẩn bảng xếp hạng':'Hiện bảng xếp hạng (toàn màn hình)'}</button>`;
  if(ph==='lobby'){h=`<div class="phase">Sảnh chờ<small>${ps.length}/6 thí sinh đã vào. Phát phiếu QR cho thí sinh quét.</small></div><div class="acts">
    <button class="big gold" data-c="intro" ${ps.length?'':'disabled'}>🎤 Ra mắt thí sinh</button><button class="big" data-c="start" ${ps.length?'':'disabled'}>▶ Bắt đầu câu 1 <kbd>Space</kbd></button></div>`;primary='start';}
  else if(ph==='intro'){h=`<div class="phase">Đang ra mắt thí sinh<small>Màn chiếu gọi lần lượt từng bạn, khoảng 3 giây mỗi bạn.</small></div><div class="acts"><button class="big" data-c="start">▶ Bắt đầu câu 1 <kbd>Space</kbd></button></div>`;primary='start';}
  else if(ph==='q'||ph==='rv'){q=D.q;const tb=st.set==='tb',n=st.qi+1,tot=tb?D.tbTotal:D.total;const nIn=tb?st.tbp.length:ps.length;
   h=`<div class="phase">${tb?'Câu dự phòng':'Câu'} ${n}/${tot}<small>${ph==='q'?`Đã chọn: <b style="color:#fff">${(D.answered||[]).length}/${nIn}</b> thí sinh`:'Đã công bố đáp án trên màn chiếu'}</small></div>`;
-  if(ph==='q')h+=`<div class="timer"><div class="n" id="tn">15</div><div class="b"><i id="tb"></i></div></div><div class="acts"><button class="big green" data-c="reveal">✅ Đưa ra kết quả <kbd>Space</kbd></button></div><div class="hint">Hết 15 giây màn chiếu hiện "HẾT GIỜ" và chờ. Bấm "Đưa ra kết quả" để chấm điểm: đúng ✓ xanh, sai ✕ đỏ.</div>`,primary='reveal';
+  if(ph==='q')h+=`<div class="timer"><div class="n" id="tn">15</div><div class="b"><i id="tb"></i></div></div><div class="acts"><button class="big gold" data-c="opts" id="optsb" style="display:none">⏩ Hiện đáp án ngay (bỏ qua thời gian chọn ngôi sao)</button><button class="big green" data-c="reveal">✅ Đưa ra kết quả <kbd>Space</kbd></button></div><div class="hint">Đầu mỗi câu có ${Math.round((D.startime||8000)/1000)} giây để thí sinh bật ngôi sao hy vọng (màn chiếu và điện thoại chưa hiện A B C D). Hết 15 giây màn chiếu hiện "HẾT GIỜ" và chờ. Bấm "Đưa ra kết quả" để chấm điểm: đúng ✓ xanh, sai ✕ đỏ.</div>`,primary='reveal';
   else{const last=!tb&&n>=tot;h+=`<div class="acts">${tb||last?`<button class="big" data-c="results">🏁 Xem kết quả Trạm 1 <kbd>Space</kbd></button>`:`<button class="big" data-c="next">▶ Câu tiếp theo (${n+1}/${tot}) <kbd>Space</kbd></button>`}${boardBtn}</div>`;primary=tb||last?'results':'next';}
  }
  else if(ph==='res'){const tie=D.tie,pre=st.adv&&st.adv.length?st.adv:D.rank.slice(0,4).map(r=>r.pid);
@@ -190,6 +191,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(b.dataset.c==='aredo'&&!confirm('Làm lại lượt này? Đáp án của lượt này sẽ bị xóa.'))return;
  if(b.id==='pvt'){const hid=$('pvw').style.display==='none';$('pvw').style.display=hid?'':'none';b.textContent=hid?'Ẩn':'Hiện';localStorage.setItem('hssv9_pv',hid?'1':'0');if(hid){if(!$('pv').src||$('pv').src.startsWith('about'))$('pv').src='/bang.html?preview=1';setTimeout(fitPv,50);}else{$('pv').src='about:blank';}return;}
  if(b.id==='mus'){cmd('music');return;}
+ if(b.id==='brd'){cmd('board');return;}
  if(b.dataset.kick){if(confirm('Mời thí sinh này ra?'))cmd('kick',{pid:b.dataset.kick});return;}
  if(b.dataset.tile){cmd('pick',{tile:+b.dataset.tile});return;}
  if(b.dataset.turn){cmd('turn',{pid:b.dataset.turn});return;}
@@ -209,11 +211,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 document.addEventListener('change',e=>{if(e.target.matches('input[type=checkbox]'))hold=Date.now()+15000;});
 document.addEventListener('focusin',e=>{if(e.target.matches('textarea,#asec'))hold=Date.now()+600000;});
 document.addEventListener('focusout',e=>{if(e.target.matches('textarea,#asec'))hold=Date.now()+1500;});
-addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if((e.key===' '||e.key==='Enter')&&primary){e.preventDefault();cmd(primary);}});
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='b'||e.key==='B'){cmd('board');return;}if((e.key===' '||e.key==='Enter')&&primary){e.preventDefault();cmd(primary);}});
 function pickImage(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const ans=prompt('Đáp án của bức ảnh này là gì? (chỉ hiện cho ban tổ chức)')||'';
  const im=new Image();im.onload=()=>{const r=Math.min(1,1400/im.width);const cv=document.createElement('canvas');cv.width=im.width*r;cv.height=im.height*r;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);let qq=.85,d=cv.toDataURL('image/jpeg',qq);while(d.length>850000&&qq>.4){qq-=.1;d=cv.toDataURL('image/jpeg',qq);}cmd('upload',{data:d,answer:ans});};im.src=URL.createObjectURL(f);};inp.click();}
 setInterval(()=>{if(!D||!D.aud)return;const a=D.aud.st,tn=$('tn2');if(!tn||a.phase!=='q')return;const left=Math.max(0,a.deadline-API.now());tn.textContent=Math.ceil(left/1000);$('tb2').style.width=(100*left/a.qtime)+'%';},200);
-setInterval(()=>{if(!D)return;const st=D.st;const tn=$('tn');if(!tn)return;const left=Math.max(0,st.deadline-API.now());const T=D.qtime||15000;tn.textContent=Math.ceil(left/1000);$('tb').style.width=(100*left/T)+'%';},200);
+setInterval(()=>{if(!D)return;const st=D.st;const tn=$('tn');if(!tn)return;const sl=st.phase==='q'&&st.starEnd?st.starEnd-API.now():0;const ob=$('optsb');if(ob)ob.style.display=sl>0?'':'none';
+ if(sl>0){tn.textContent='⭐'+Math.ceil(sl/1000);$('tb').style.width=(100*sl/(D.startime||8000))+'%';$('tb').style.background='#FFE066';return;}$('tb').style.background='';
+ const left=Math.max(0,st.deadline-API.now());const T=D.qtime||15000;tn.textContent=Math.ceil(left/1000);$('tb').style.width=(100*left/T)+'%';},200);
 async function loop(){try{D=await API.get({v:'host'});render();}catch(e){if(/mật khẩu/i.test(e.message)){sessionStorage.removeItem('hssv9_key');location.reload();}}setTimeout(loop,800);}
 </script>
 </body>

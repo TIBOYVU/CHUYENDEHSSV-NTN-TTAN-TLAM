@@ -86,6 +86,12 @@ main{flex:1;padding:14px 16px 10px;display:flex;flex-direction:column;position:r
 .star.on{background:linear-gradient(180deg,#fff,#FFE7A3);animation:glow 1s ease-in-out infinite alternate}
 .star.on .ic{background:var(--red);color:#FFE066}
 .star.used{opacity:.45;filter:grayscale(.8)}
+.swin{margin-top:14px;text-align:center}.swin .t{font-size:16px;font-weight:700;opacity:.95}.swin .t b{color:#FFE066;font-size:22px}
+.star.big2{margin-top:14px;padding:18px 16px;border-radius:22px;animation:sglow 1.1s ease-in-out infinite alternate}.star.big2 .ic{width:60px;height:60px}.star.big2 .ic svg{width:38px;height:38px}.star.big2 b{font-size:20px}.star.big2 small{font-size:13px}
+.star.big2.used{animation:none}
+@keyframes sglow{to{box-shadow:0 0 0 4px #fff,0 0 34px rgba(255,220,120,.95)}}
+.sbadge{margin-top:12px;text-align:center;font-weight:800;font-size:14px;color:#5a2d00;background:linear-gradient(90deg,#FFF3C4,#F6C453);border-radius:14px;padding:8px}
+.ring.stm circle:last-child{stroke:#FFE066}.ring.stm b{color:#FFE066}
 @keyframes glow{to{box-shadow:0 0 28px 6px rgba(255,231,163,.85)}}
 .wait{margin-top:10px;text-align:center;font-size:14px;opacity:.9}
 /* màn trung tâm */
@@ -175,14 +181,15 @@ function render(v){
  const me=v.me,ph=v.phase,g=v.g2;let h='';
  if(ph==='lobby'||ph==='intro'){
   h=meBar(me)+`<div class="cen"><div class="pulse">${CLOCK}</div><div class="big">${ph==='intro'?'Chuẩn bị bắt đầu!':'Đã vào phòng thi!'}</div><div class="muted">Chờ ban tổ chức bắt đầu. Giữ điện thoại mở trang này, không tắt màn hình.</div>
-  <div class="rules"><div class="rule"><i class="g">+10</i><span>Trả lời đúng trong 15 giây</span></div><div class="rule"><i style="background:rgba(255,255,255,.25)">0</i><span>Trả lời sai không bị trừ điểm</span></div><div class="rule"><i class="y">★ +20</i><span>Ngôi sao hy vọng (1 lần): đúng +20, sai <b>−10</b></span></div></div></div>`;
+  <div class="rules"><div class="rule"><i class="g">+10</i><span>Trả lời đúng trong 15 giây</span></div><div class="rule"><i style="background:rgba(255,255,255,.25)">0</i><span>Trả lời sai không bị trừ điểm</span></div><div class="rule"><i class="y">★ +20</i><span>Ngôi sao hy vọng (1 lần, bật <b>trước khi</b> hiện đáp án): đúng +20, sai <b>−10</b></span></div></div></div>`;
  }
  else if((ph==='q'||ph==='rv')&&v.q&&!v.q.inPlay){h=meBar(me)+`<div class="cen"><div class="pulse">${CLOCK}</div><div class="big">Câu hỏi dự phòng</div><div class="muted">Câu này dành cho các bạn đang bằng điểm. Em cùng theo dõi trên màn hình nhé.</div></div>`;}
  else if(ph==='q'){
-  const q=v.q,locked=v.myAns!=null;
-  h=ring(`Câu ${q.n}/${q.total}`,q.set==='tb'?'CÂU HỎI DỰ PHÒNG':'TRẠM 1 • TIẾP LỬA 9/1')+`<div class="qt">${esc(q.text)}</div>${opts(q,locked,v.myAns)}
-  <button class="star ${v.starHere?'on':''} ${me.starUsed&&!v.starHere?'used':''}" id="st"><span class="ic">${STAR}</span><span><b>${v.starHere?'Đã bật ngôi sao ×2':me.starUsed?'Đã dùng ngôi sao hy vọng':'Ngôi sao hy vọng ×2'}</b><small>${v.starHere?'Đúng +20 • Sai −10':me.starUsed?'Mỗi bạn chỉ dùng 1 lần':'Chắc chắn đúng thì bật: đúng +20, sai −10'}</small></span></button>
-  ${locked?`<div class="wait">Đã chọn <b>${LET[v.myAns]}</b> • chờ ban tổ chức công bố đáp án…</div>`:''}`;
+  const q=v.q,locked=v.myAns!=null,inS=q.starEnd&&API.now()<q.starEnd;render._inS=!!inS;
+  const head=ring(`Câu ${q.n}/${q.total}`,inS?'NGÔI SAO HY VỌNG':(q.set==='tb'?'CÂU HỎI DỰ PHÒNG':'TRẠM 1 • TIẾP LỬA 9/1'))+`<div class="qt">${esc(q.text)}</div>`;
+  if(inS){h=head+`<div class="swin"><div class="t">Đáp án A B C D sẽ hiện sau <b id="swl">${Math.ceil((q.starEnd-API.now())/1000)}</b> giây</div>
+   <button class="star big2 ${v.starHere?'on':''} ${me.starUsed&&!v.starHere?'used':''}" id="st"><span class="ic">${STAR}</span><span><b>${v.starHere?'ĐÃ BẬT NGÔI SAO!':me.starUsed?'Đã dùng ngôi sao hy vọng':'BẬT NGÔI SAO HY VỌNG'}</b><small>${v.starHere?'Câu này: đúng +20 • sai hoặc không chọn −10':me.starUsed?'Mỗi bạn chỉ dùng 1 lần. Chờ đáp án nhé.':'Chỉ bật được BÂY GIỜ, trước khi thấy đáp án. Đúng +20, sai −10.'}</small></span></button></div>`;}
+  else h=head+opts(q,locked,v.myAns)+(v.starHere?`<div class="sbadge">★ Ngôi sao hy vọng đang bật cho câu này</div>`:'')+(locked?`<div class="wait">Đã chọn <b>${LET[v.myAns]}</b> • chờ ban tổ chức công bố đáp án…</div>`:'');
  }
  else if(ph==='rv'){
   const l=v.last,ok=l&&l.ok;
@@ -212,7 +219,7 @@ function render(v){
  const vk=ph+(v.q?v.q.n+'-'+v.q.tile:'');
  app.innerHTML=`<div class="${vk!==lastView?'fx':''}" style="display:flex;flex-direction:column;flex:1">${h}</div>`;lastView=vk;
  app.querySelectorAll('.opts:not(.locked) .op').forEach(b=>b.onclick=()=>{SFX.pop();vib(35);act({act:'answer',c:+b.dataset.c});});
- const st=document.getElementById('st');if(st&&!me.starUsed)st.onclick=()=>{SFX.star();vib([30,40,30]);act({act:'star'});};
+ const st=document.getElementById('st');if(st&&!me.starUsed&&!v.starHere)st.onclick=()=>{SFX.star();vib([30,40,30]);act({act:'star'});};
  const bl=document.getElementById('bell');if(bl)bl.onclick=()=>{vib(50);document.getElementById('bm').classList.add('show');document.getElementById('be').textContent='';setTimeout(()=>document.getElementById('bt').focus(),60);};
  tickTimer();
 }
@@ -220,7 +227,10 @@ document.getElementById('bc').onclick=()=>document.getElementById('bm').classLis
 document.getElementById('bs').onclick=async()=>{const t=document.getElementById('bt').value.trim();if(!t){document.getElementById('be').textContent='Hãy nhập đáp án.';return;}
  try{await API.post({act:'bell',pid:ME.pid,tok:ME.tok,text:t});SFX.bell();vib([80,60,80]);document.getElementById('bm').classList.remove('show');document.getElementById('bt').value='';poll(true);}catch(e){document.getElementById('be').textContent=e.message;}};
 let lastSec=-1;
-function tickTimer(){const rg=document.getElementById('rg');if(!rg||!V||!V.q||!V.q.deadline)return;const T=V.qtime||15000;const left=Math.max(0,V.q.deadline-API.now());const s=Math.ceil(left/1000);
+function tickTimer(){const rg=document.getElementById('rg');if(!rg||!V||!V.q||!V.q.deadline)return;
+ if(V.phase==='q'&&V.q.starEnd){const sl=V.q.starEnd-API.now();if(sl>0){const ss=Math.ceil(sl/1000);document.getElementById('sec').textContent=ss;document.getElementById('arc').style.strokeDashoffset=263.9*(1-sl/(V.startime||8000));rg.classList.add('stm');const w=document.getElementById('swl');if(w)w.textContent=ss;return;}
+  if(render._inS){render._inS=false;rg.classList.remove('stm');render(V);SFX.whoosh&&SFX.whoosh();vib(60);return;}}
+ const T=V.qtime||15000;const left=Math.max(0,V.q.deadline-API.now());const s=Math.ceil(left/1000);
  document.getElementById('sec').textContent=s;document.getElementById('arc').style.strokeDashoffset=263.9*(1-left/T);rg.classList.toggle('warn',s<=5);
  if(s!==lastSec){if(s<=3&&s>0&&V.myAns==null)vib(25);lastSec=s;}}
 setInterval(tickTimer,200);
@@ -230,7 +240,7 @@ async function poll(force){
  try{
   const v=await API.get({v:'player',pid:ME.pid,tok:ME.tok});document.getElementById('off').style.display='none';
   if(v.gone){ME=null;localStorage.removeItem('hssv9_me');joinView(v.phase==='lobby'?'':'Phiên chơi đã kết thúc. Nếu ban tổ chức cho phép, hãy vào lại.');return;}
-  const k=JSON.stringify([v.phase,v.me,v.q&&[v.q.n,v.q.tile,v.q.set,v.q.inPlay],v.myAns,v.starHere,v.last,v.g2,v.tie,v.adv]);
+  const k=JSON.stringify([v.phase,v.me,v.q&&[v.q.n,v.q.tile,v.q.set,v.q.inPlay,v.q.starEnd],v.myAns,v.starHere,v.last,v.g2,v.tie,v.adv]);
   if(force||k!==lastKey){
    if(V&&V.phase==='q'&&v.phase==='rv'&&v.last){v.last.ok?SFX.correct():SFX.wrong();vib(v.last.ok?[60,60,60]:220);}
    lastKey=k;V=v;if(!document.getElementById('bm').classList.contains('show'))render(v);
