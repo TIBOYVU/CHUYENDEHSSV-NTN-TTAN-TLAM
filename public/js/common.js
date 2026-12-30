@@ -54,5 +54,9 @@ window.KHOI = {
   11: { e: '🦁', c1: '#FCD34D', c2: '#B45309', n: 'Sư tử' },
   12: { e: '🦅', c1: '#A5B4FC', c2: '#4338CA', n: 'Đại bàng' },
 };
+// Ảnh đại diện thí sinh (nếu đã chụp), kèm huy hiệu linh vật khối nhỏ ở góc; chưa có ảnh thì dùng linh vật.
+window.avatar = (p, size = 64) => { if (!p || !p.av || !p.pid) return mascot(p ? p.khoi : 0, size);
+  const k = KHOI[p.khoi] || { e: '⭐', c1: '#ddd', c2: '#999' }, b = Math.max(18, Math.round(size * .36));
+  return `<span class="mascot avt" style="position:relative;width:${size}px;height:${size}px;background:${k.c1};overflow:visible"><img src="/api?v=av&pid=${encodeURIComponent(p.pid)}&r=${p.av}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"><i style="position:absolute;right:-${Math.round(b*.15)}px;bottom:-${Math.round(b*.15)}px;width:${b}px;height:${b}px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:${Math.round(b*.62)}px;background:radial-gradient(circle at 35% 30%,#fff 0%,${k.c1} 40%,${k.c2} 100%);box-shadow:0 0 0 2px #fff">${k.e}</i></span>`; };
 window.mascot = (khoi, size = 64, cls = '') => { const k = KHOI[khoi] || { e: '⭐', c1: '#ddd', c2: '#999' };
   return `<span class="mascot ${cls}" style="width:${size}px;height:${size}px;font-size:${Math.round(size * .58)}px;background:radial-gradient(circle at 35% 30%,#fff 0%,${k.c1} 38%,${k.c2} 100%)">${k.e}</span>`; };

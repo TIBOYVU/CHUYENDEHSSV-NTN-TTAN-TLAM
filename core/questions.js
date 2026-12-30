@@ -27,26 +27,34 @@ const G1 = [
 ];
 
 // ===== TRÒ CHƠI 1: 3 CÂU DỰ PHÒNG (khi bằng điểm) =====
+// Câu hỏi dự phòng Trạm 1 (khó hơn): dùng khi bằng điểm ở ranh giới top 4. Chỉ các bạn bằng điểm trả lời, đúng +10, sai 0, không dùng ngôi sao.
 const G1_TB = [
+  { q: 'Trong đám tang anh Trần Văn Ơn ngày 12/1/1950, ngoài hơn 5 vạn người đi đưa tang, có khoảng bao nhiêu người đứng hai bên đường tiễn đưa?', o: ['1 vạn người', '3 vạn người', '10 vạn người', '50 vạn người'], a: 2, note: 'Khoảng 10 vạn người đứng hai bên đường.' },
+  { q: 'Cùng hơn 2.000 học sinh, sinh viên xuống đường ngày 9/1/1950 còn có khoảng bao nhiêu người dân Sài Gòn – Chợ Lớn?', o: ['Khoảng 700 người', 'Khoảng 2.000 người', 'Khoảng 7.000 người', 'Khoảng 70.000 người'], a: 2, note: 'Khoảng 7.000 người dân cùng tham gia.' },
+  { q: 'Trong cuộc đấu tranh ngày 9/1/1950, ngoài anh Trần Văn Ơn hy sinh, có hơn bao nhiêu học sinh, sinh viên bị thương nặng?', o: ['Hơn 10', 'Hơn 30', 'Hơn 100', 'Hơn 300'], a: 1, note: 'Hơn 30 học sinh, sinh viên bị thương nặng.' },
+  { q: 'Anh Trần Văn Ơn quê ở xã nào của huyện Châu Thành, tỉnh Bến Tre?', o: ['Xã Phước Thạnh', 'Xã Tân Thạch', 'Xã An Hóa', 'Xã Giao Long'], a: 0, note: 'Xã Phước Thạnh, huyện Châu Thành, tỉnh Bến Tre (nay thuộc tỉnh Vĩnh Long).' },
   { q: 'Tượng đài Anh hùng liệt sĩ Trần Văn Ơn ở TP.HCM được đặt tại công viên nào?', o: ['Công viên Tao Đàn', 'Công viên Bách Tùng Diệp', 'Công viên Lê Văn Tám', 'Công viên 23/9'], a: 1, note: 'Công viên Bách Tùng Diệp.' },
+  { q: 'Lực lượng Thanh niên xung phong Việt Nam ra đời vào năm nào?', o: ['1945', '1950', '1954', '1965'], a: 1, note: 'Ngày 15/7/1950.' },
+  { q: 'Nhạc sĩ nào sáng tác bài "Lên đàng", bài ca gắn liền với phong trào học sinh, sinh viên?', o: ['Văn Cao', 'Lưu Hữu Phước', 'Hoàng Vân', 'Phạm Tuyên'], a: 1, note: 'Nhạc sĩ Lưu Hữu Phước.' },
   { q: 'Phong trào "Ba sẵn sàng" của thanh niên miền Bắc ra đời vào năm nào?', o: ['1954', '1964', '1975', '1986'], a: 1, note: 'Năm 1964, thời kỳ kháng chiến chống Mỹ.' },
   { q: 'Nữ anh hùng nào hy sinh tại Côn Đảo năm 1952 khi tuổi đời còn rất trẻ?', o: ['Nguyễn Thị Minh Khai', 'Võ Thị Sáu', 'Nguyễn Thị Định', 'Mạc Thị Bưởi'], a: 1, note: 'Anh hùng Võ Thị Sáu.' },
+  { q: 'Tiêu chí nào KHÔNG thuộc danh hiệu "Sinh viên 5 tốt"?', o: ['Đạo đức tốt', 'Thể lực tốt', 'Hội nhập tốt', 'Lao động tốt'], a: 3, note: '5 tiêu chí: Đạo đức tốt, Học tập tốt, Thể lực tốt, Tình nguyện tốt, Hội nhập tốt.' },
 ];
 
 // ===== TRÒ CHƠI 2: RUNG CHUÔNG VÀNG – 9 Ô (ô 1 → ô 9) + 3 câu dự phòng =====
 // Trạm 2: câu hỏi được lấy LẦN LƯỢT theo thứ tự (mỗi lượt chọn mảnh ghép 1 câu), sau đó dùng tiếp G2_TB.
 const G2 = [
-  { q: 'Đại hội nào đã chọn ngày 9/1 làm Ngày truyền thống học sinh, sinh viên Việt Nam (tháng 2/1950)?', o: ['Đại hội toàn quốc Liên đoàn Thanh niên Việt Nam lần thứ I', 'Đại hội Đoàn toàn quốc lần thứ I', 'Đại hội Hội Sinh viên Việt Nam lần thứ I', 'Đại hội Quốc dân Tân Trào'], a: 0, note: 'Đại hội toàn quốc Liên đoàn Thanh niên Việt Nam lần thứ I (tháng 2/1950, tại Việt Bắc).' },
+  { q: 'Bài thơ "Không có việc gì khó, chỉ sợ lòng không bền…" Bác Hồ tặng lực lượng nào năm 1951?', o: ['Thanh niên xung phong', 'Thiếu niên Tiền phong', 'Dân quân du kích', 'Sinh viên Hà Nội'], a: 0, note: 'Bác tặng đơn vị Thanh niên xung phong năm 1951.' },
   { q: 'Đội Thiếu niên Tiền phong Hồ Chí Minh được thành lập vào ngày nào?', o: ['15/5/1941', '26/3/1931', '9/1/1950', '1/6/1945'], a: 0, note: 'Ngày 15/5/1941.' },
-  { q: 'Anh hùng Trần Văn Ơn quê ở tỉnh nào?', o: ['Long An', 'Bến Tre', 'Tiền Giang', 'Trà Vinh'], a: 1, note: 'Xã Phước Thạnh, huyện Châu Thành, tỉnh Bến Tre (nay thuộc tỉnh Vĩnh Long).' },
+  { q: 'Ngày Quốc tế Sinh viên là ngày nào?', o: ['9/1', '26/3', '17/11', '20/11'], a: 2, note: 'Ngày 17/11.' },
   { q: 'Người đội trưởng đầu tiên của Đội Thiếu niên Tiền phong Hồ Chí Minh là ai?', o: ['Lê Văn Tám', 'Kim Đồng', 'Võ Thị Sáu', 'Lý Tự Trọng'], a: 1, note: 'Anh Kim Đồng (Nông Văn Dền).' },
-  { q: 'Trường Pétrus Ký, nơi anh Trần Văn Ơn theo học, nay là trường nào?', o: ['THPT Nguyễn Thị Minh Khai', 'THPT chuyên Lê Hồng Phong', 'THPT Lê Quý Đôn', 'THPT Trưng Vương'], a: 1, note: 'Nay là Trường THPT chuyên Lê Hồng Phong (TP.HCM).' },
+  { q: 'Ngày truyền thống của Hội Liên hiệp Thanh niên Việt Nam là ngày nào?', o: ['15/10', '26/3', '9/1', '15/5'], a: 0, note: 'Ngày 15/10/1956.' },
   { q: 'Câu nói bất hủ "Hãy nhớ lấy lời tôi!" là của anh hùng nào?', o: ['Nguyễn Văn Trỗi', 'Trần Văn Ơn', 'Lý Tự Trọng', 'Phan Đình Giót'], a: 0, note: 'Anh hùng Nguyễn Văn Trỗi, hy sinh ngày 15/10/1964.' },
-  { q: 'Trường nữ sinh Gia Long, nơi nhiều nữ sinh tham gia biểu tình 9/1/1950, nay là trường nào?', o: ['THPT Nguyễn Thị Minh Khai', 'THPT Marie Curie', 'THPT Bùi Thị Xuân', 'THPT Lê Hồng Phong'], a: 0, note: 'Nay là Trường THPT Nguyễn Thị Minh Khai (TP.HCM).' },
+  { q: 'Tháng nào hằng năm được gọi là "Tháng Thanh niên"?', o: ['Tháng 1', 'Tháng 3', 'Tháng 5', 'Tháng 7'], a: 1, note: 'Tháng 3, gắn với ngày thành lập Đoàn 26/3.' },
   { q: '"Con đường của thanh niên chỉ có thể là con đường cách mạng" là câu nói của ai?', o: ['Kim Đồng', 'Lý Tự Trọng', 'Trần Văn Ơn', 'Nguyễn Văn Trỗi'], a: 1, note: 'Anh Lý Tự Trọng, hy sinh năm 1931 khi chưa tròn 18 tuổi.' },
-  { q: 'Ngày 9/1/1950, có khoảng bao nhiêu học sinh, sinh viên Sài Gòn – Chợ Lớn xuống đường?', o: ['Khoảng 500', 'Hơn 1.000', 'Hơn 2.000', 'Hơn 10.000'], a: 2, note: 'Hơn 2.000 học sinh, sinh viên cùng thầy cô và khoảng 7.000 người dân.' },
+  { q: 'Chiến dịch tình nguyện "Mùa hè xanh" được Thành Đoàn TP.HCM khởi xướng lần đầu vào năm nào?', o: ['1975', '1986', '1994', '2005'], a: 2, note: 'Năm 1994.' },
   { q: 'Học sinh, sinh viên biểu tình ngày 9/1/1950 đòi điều gì?', o: ['Bảo đảm an ninh cho học sinh, thả học sinh, sinh viên bị bắt', 'Tăng học bổng', 'Xây thêm trường học', 'Giảm học phí'], a: 0, note: 'Đòi bảo đảm an ninh cho học sinh, sinh viên và trả tự do cho những người bị bắt.' },
-  { q: 'Đám tang anh Trần Văn Ơn ngày 12/1/1950 có bao nhiêu người đi đưa tang?', o: ['Khoảng 5.000 người', 'Trên 5 vạn người', 'Khoảng 1 vạn người', 'Trên 1 triệu người'], a: 1, note: 'Trên 5 vạn người đưa tang, khoảng 10 vạn người đứng hai bên đường.' },
+  { q: 'Anh hùng Nguyễn Văn Trỗi hy sinh vào năm nào?', o: ['1954', '1964', '1968', '1972'], a: 1, note: 'Ngày 15/10/1964.' },
   { q: 'Anh Trần Văn Ơn được truy tặng danh hiệu nào?', o: ['Anh hùng Lực lượng vũ trang nhân dân', 'Anh hùng Lao động', 'Nhà giáo Nhân dân', 'Chiến sĩ thi đua toàn quốc'], a: 0, note: 'Anh hùng Lực lượng vũ trang nhân dân.' },
   { q: 'Hội Sinh viên Việt Nam chọn ngày 9/1 làm ngày truyền thống của Hội tại Đại hội lần thứ mấy (năm 1993)?', o: ['Lần thứ III', 'Lần thứ IV', 'Lần thứ V', 'Lần thứ VI'], a: 2, note: 'Đại hội đại biểu toàn quốc Hội Sinh viên Việt Nam lần thứ V (11/1993).' },
   { q: 'Phong trào thi đua nào là của thanh niên miền Bắc thời kỳ chống Mỹ cứu nước?', o: ['Ba sẵn sàng', 'Ba đảm đang', 'Mùa hè xanh', 'Kế hoạch nhỏ'], a: 0, note: 'Phong trào "Ba sẵn sàng".' },

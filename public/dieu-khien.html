@@ -57,8 +57,8 @@ main{display:grid;grid-template-columns:minmax(380px,1fr) minmax(420px,1.25fr);g
 .p .s{width:62px;text-align:right;font-weight:800;font-size:20px}
 .p .x{width:30px;height:30px;border-radius:8px;background:rgba(255,77,97,.15);color:#ff9aa5;font-weight:800}
 .p.out{opacity:.4}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px}
-.tiles button{aspect-ratio:1.4;border-radius:12px;font-size:26px;font-weight:800;background:linear-gradient(150deg,#E8283F,#8c0a1c)}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-width:420px}
+.tiles button{aspect-ratio:1.2;border-radius:10px;font-size:22px;font-weight:800;background:linear-gradient(150deg,#E8283F,#8c0a1c)}
 .tiles button.o{background:rgba(34,192,122,.25);color:#7CFFB0}.tiles button.x{background:#3a0a12;color:#8a5a62}.tiles button:disabled{cursor:default}
 .bellbox{margin-top:12px;padding:16px;border-radius:16px;background:linear-gradient(160deg,#5a3a00,#2a1a00);border:2px solid var(--gold);animation:bp 1s infinite alternate}
 @keyframes bp{to{box-shadow:0 0 30px rgba(246,196,83,.5)}}
@@ -105,8 +105,10 @@ addEventListener('resize',fitPv);
 $('pb').onclick=()=>login($('pw').value.trim()).catch(e=>$('pe').textContent=e.message);$('pw').onkeydown=e=>{if(e.key==='Enter')$('pb').click();};
 if(API.key)login(API.key).catch(()=>{});
 const P=id=>D.players.find(p=>p.pid===id)||{name:'?',lop:'',khoi:0};
+// Chỉ vẽ lại khi nội dung thật sự đổi: tránh nút bị giật/nháy mỗi lần cập nhật
+function setH(el,h){if(el._h!==h){el._h=h;el.innerHTML=h;}}
 async function cmd(c,x){if(busy)return;busy=true;try{D=await API.post(Object.assign({act:'host',cmd:c},x||{}));render(true);}catch(e){toast(e.message);}finally{busy=false;}}
-const PH={lobby:'Sảnh chờ',intro:'Ra mắt thí sinh',q:'Đang hỏi',rv:'Đã công bố đáp án',res:'Kết quả Trạm 1',g2:'Trạm 2 – chờ chọn mảnh ghép',g2q:'Trạm 2 – đang hỏi',g2rv:'Trạm 2 – kết quả',win:'Kết thúc'};
+const PH={lobby:'Sảnh chờ',intro:'Ra mắt thí sinh',q:'Đang hỏi',rv:'Đã công bố đáp án',res:'Kết quả Trạm 1',g2:'Trạm 2 – chờ chọn mảnh ghép',g2q:'Trạm 2 – đang hỏi',g2rv:'Trạm 2 – kết quả',g2wait:'Trạm 2 – chờ hiện chuông',g2bell:'Trạm 2 – đang bấm chuông',win:'Kết thúc'};
 let primary=null,TAB=localStorage.getItem('hssv9_tab')||'A';
 function setTab(t){TAB=t;localStorage.setItem('hssv9_tab',t);render(true);}
 const APH={off:'Chưa mở',lobby:'Đang chờ khán giả vào',q:'Đang hỏi',rv:'Đã công bố',end:'Tổng kết'};
@@ -125,10 +127,10 @@ function renderAudCtl(){const A=D.aud,st=A.st,ph=st.phase,qs=A.qs;let h='';prima
  h+=`<div class="lbl">CÀI ĐẶT</div><div class="row"><label class="sm">Thời gian mỗi câu <input id="asec" type="number" min="5" max="60" value="${Math.round(st.qtime/1000)}" style="width:64px;padding:4px 6px;font-size:14px;margin:0 4px"> giây</label><button class="sm" data-c="atime">Lưu</button><button class="sm ${st.excl?'on':''}" data-c="aexcl">${st.excl?'✔ Mỗi người nhận quà tối đa 1 lần':'✔ Mỗi lượt tính riêng (ai nhanh nhất lượt đó thắng)'}</button></div>
   <div class="row" style="margin-top:8px"><button class="sm" data-c="areplay">🔄 Chơi lại từ lượt 1 (giữ người chơi)</button><button class="sm red" data-c="areset">🗑 Xóa danh sách khán giả</button>${ph!=='off'?'<button class="sm" data-c="aoff">Ẩn khỏi màn chiếu</button>':''}</div>
   <div class="lbl">BỘ CÂU HỎI (${qs.length} câu) – dán theo mẫu rồi bấm Lưu</div><textarea id="aqs" spellcheck="false">${esc(qsText(qs))}</textarea><div class="row" style="margin-top:8px"><button class="sm on" data-c="aqs">💾 Lưu bộ câu hỏi</button><button class="sm" data-c="aqsSample">Dùng bộ câu mẫu</button></div><div class="hint">Mẫu: "Câu 1: …", 4 dòng "A. … B. … C. … D. …", dòng "Đáp án: B". Nên lưu trước khi mở trò chơi.</div>`;
- $('ctl').innerHTML=h;
- if(ph==='q'||ph==='rv'){const q=qs[st.qi];const dist=st.dist||[0,0,0,0];$('qbox').innerHTML=`<div class="q">${esc(q.q)}</div><div class="opts">${q.o.map((o,i)=>`<div class="op ${i===q.a?'key':''}"><b>${LET[i]}</b><span>${esc(o)}</span>${ph==='rv'?`<span class="c">${dist[i]}</span>`:''}</div>`).join('')}</div><div class="note">Đáp án đúng: <b style="color:#7CFFB0">${LET[q.a]}</b></div>`;}
- else $('qbox').innerHTML=`<div class="note">Khán giả quét QR trên màn chiếu (trang /khan-gia.html), nhập họ tên thật có dấu và lớp.</div>`;
- $('pn').textContent='';$('pl').innerHTML=`<div class="note">${A.nPlayers} khán giả đang tham gia.</div>`;
+ setH($('ctl'),h);
+ if(ph==='q'||ph==='rv'){const q=qs[st.qi];const dist=st.dist||[0,0,0,0];setH($('qbox'),`<div class="q">${esc(q.q)}</div><div class="opts">${q.o.map((o,i)=>`<div class="op ${i===q.a?'key':''}"><b>${LET[i]}</b><span>${esc(o)}</span>${ph==='rv'?`<span class="c">${dist[i]}</span>`:''}</div>`).join('')}</div><div class="note">Đáp án đúng: <b style="color:#7CFFB0">${LET[q.a]}</b></div>`);}
+ else setH($('qbox'),`<div class="note">Khán giả quét QR trên màn chiếu (trang /khan-gia.html), nhập họ tên thật có dấu và lớp.</div>`);
+ $('pn').textContent='';setH($('pl'),`<div class="note">${A.nPlayers} khán giả đang tham gia.</div>`);
 }
 function render(force){
  if(!force&&Date.now()<hold)return;
@@ -150,36 +152,38 @@ function render(force){
   h=`<div class="phase">Kết quả Trạm 1<small>${tie&&!(st.adv&&st.adv.length)?`⚠ ${tie.pids.length} bạn bằng ${tie.score} điểm, tranh ${tie.need} suất.`:'Đã có 4 thí sinh vào Trạm 2.'}</small></div>
   <div class="acts">${boardBtn}</div>
   <div class="lbl">CÂU HỎI DỰ PHÒNG (còn ${D.tbTotal-st.tbi}/${D.tbTotal}) – chọn lớp được trả lời</div><div class="row">${D.rank.map(r=>{const p=P(r.pid);return `<label class="sm"><input type="checkbox" class="tbck" value="${r.pid}" ${tie&&tie.pids.includes(r.pid)?'checked':''}> ${esc(p.lop)} • ${esc(p.name)} (${r.sc})</label>`;}).join('')}</div>
-  <div class="acts"><button class="big gold" data-c="tb" ${st.tbi>=D.tbTotal?'disabled':''}>❓ Chạy câu dự phòng</button></div>
+  <div class="acts"><button class="big gold" data-c="tb" ${st.tbi>=D.tbTotal?'disabled':''}>⚔ Chạy câu dự phòng ${Math.min(st.tbi+1,D.tbTotal)}/${D.tbTotal}${tie&&!(st.adv&&st.adv.length)?' cho '+tie.pids.length+' bạn bằng điểm <kbd>Space</kbd>':''}</button></div>${st.tbi>=D.tbTotal&&tie?'<div class="hint">Đã hết 10 câu dự phòng mà vẫn bằng điểm: chọn tay danh sách vào Trạm 2 ở dưới rồi bấm Chốt.</div>':''}
   <div class="lbl">DANH SÁCH VÀO TRẠM 2 (chỉnh tay nếu cần)</div><div class="row">${D.rank.map(r=>{const p=P(r.pid);return `<label class="sm"><input type="checkbox" class="advck" value="${r.pid}" ${pre.includes(r.pid)?'checked':''}> ${esc(p.lop)} • ${esc(p.name)}</label>`;}).join('')}<button class="sm" data-c="adv">Chốt danh sách</button></div>
-  <div class="acts"><button class="big" data-c="g2start">🖼️ Sang Trạm 2: Đi tìm hình ảnh bí mật</button></div>`;}
+  <div class="acts"><button class="big" data-c="g2start">🖼️ Sang Trạm 2: Đi tìm hình ảnh bí mật${tie&&!(st.adv&&st.adv.length)?'':' <kbd>Space</kbd>'}</button></div>`;primary=tie&&!(st.adv&&st.adv.length)?(st.tbi<D.tbTotal?'tb':null):'g2start';}
  else if(g){const cid=g.order[g.turn],cur=P(cid);const NP=(D.counts&&D.counts.picks)||2,left=id=>Math.max(0,NP-((g.picks||{})[id]||0));
   const status=`<div class="lbl">TÌNH TRẠNG 4 THÍ SINH • câu hỏi đã dùng ${(D.counts&&D.counts.g2used)||0}/${(D.counts&&D.counts.g2)||0}</div><div class="row">${g.order.map(id=>`<span class="sm" style="${g.alive[id]?'':'opacity:.5;text-decoration:line-through'}">${esc(P(id).lop)} • ${esc(P(id).name)} • ${(g.sc2||{})[id]||0}đ • ${g.alive[id]?'còn '+left(id)+' lượt':'BỊ LOẠI'}</span>`).join('')}</div>`;
-  if(D.bell){const p=P(D.bell.pid);h+=`<div class="bellbox"><div style="font-weight:800;color:var(--gold2)">🔔 ${esc(p.name)} – ${esc(p.lop)} BẤM CHUÔNG ĐOÁN HÌNH</div><div class="t">“${esc(D.bell.text)}”</div><div style="font-size:13px;margin-bottom:10px">Đáp án đúng: <b>${esc(D.imgAnswer)}</b></div><div class="acts" style="grid-template-columns:1fr 1fr;margin-top:0"><button class="big green" data-c="bellok">✔ ĐÚNG +30 – Dừng & tổng kết</button><button class="big" data-c="bellno">✕ SAI – Loại khỏi Trạm 2</button></div></div>`;}
+  if(D.bell){const p=P(D.bell.pid);h+=`<div class="bellbox"><div style="font-weight:800;color:var(--gold2)">🔔 ${esc(p.name)} – ${esc(p.lop)} GIÀNH QUYỀN ĐOÁN HÌNH${D.bell.t!=null?' ('+(D.bell.t/1000).toFixed(2)+' giây)':''}</div><div class="t">${D.bell.text?'“'+esc(D.bell.text)+'”':'<span style="opacity:.6">(chưa nhập – thí sinh trả lời miệng)</span>'}</div><div style="font-size:13px;margin-bottom:10px">Đáp án đúng: <b>${esc(D.imgAnswer)}</b></div><div class="acts" style="grid-template-columns:1fr 1fr;margin-top:0"><button class="big green" data-c="bellok">✔ ĐÚNG +30 – Dừng & tổng kết</button><button class="big" data-c="bellno">✕ SAI – Loại khỏi Trạm 2</button></div></div>`;}
   if(ph==='g2'){h+=`<div class="phase">Đến lượt: ${esc(cur.name)}<small>Lớp ${esc(cur.lop)} • bấm số mảnh ghép thí sinh chọn</small></div><div class="lbl">CHỌN MẢNH GHÉP</div><div class="tiles">${g.tiles.map((t,i)=>`<button data-tile="${i}" class="${t}" ${t==='o'?'disabled':''}>${i+1}</button>`).join('')}</div>
    ${status}<div class="lbl">ĐỔI LƯỢT</div><div class="row">${g.order.filter(id=>g.alive[id]&&left(id)>0).map(id=>`<button class="sm ${id===cid?'on':''}" data-turn="${id}">${esc(P(id).lop)} • ${esc(P(id).name)}</button>`).join('')}</div>`;}
+  if(ph==='g2wait'){h+=`<div class="phase">🔔 Phần đoán hình<small>Các bạn đã chơi hết lượt chọn mảnh ghép. Khi sẵn sàng, bấm hiện chuông: điện thoại các bạn còn quyền sẽ hiện chuông cùng lúc, màn chiếu đếm 1 → 5 giây.</small></div><div class="acts"><button class="big gold" data-c="bellopen">🔔 HIỆN CHUÔNG (5 giây) <kbd>Space</kbd></button></div>${status}`;primary='bellopen';}
+  if(ph==='g2bell'&&!D.bell){const over=API.now()>g.bellEnd;h+=`<div class="phase">${over?'⏱ Hết 5 giây – không ai bấm chuông':'🔔 Đang mở chuông'}<small>${over?'Có thể hiện chuông lại hoặc kết thúc Trạm 2.':'Chờ thí sinh bấm…'}</small></div>${over?`<div class="acts"><button class="big gold" data-c="bellopen">🔔 Hiện chuông lại <kbd>Space</kbd></button></div>`:''}${status}`;primary=over?'bellopen':null;}
   if(ph==='g2q'){q=D.g2q;h+=`<div class="phase">Mảnh ghép số ${g.tile+1} – ${esc(cur.name)}<small>Đã chọn: <b style="color:#fff">${(D.answered||[]).filter(x=>g.order.includes(x)).length}/${g.order.length}</b> • người được chọn đúng +20, các bạn còn lại đúng +10</small></div><div class="timer"><div class="n" id="tn">15</div><div class="b"><i id="tb"></i></div></div><div class="acts"><button class="big green" data-c="reveal" ${D.bell?'disabled':''}>✅ Đưa ra kết quả <kbd>Space</kbd></button></div>`;primary=D.bell?null:'reveal';}
-  if(ph==='g2rv'){q=D.g2q;h+=`<div class="phase">${g.res&&g.res.ok?'✔ Đúng – mở mảnh ghép số '+(g.tile+1):'✕ Chưa đúng – mảnh ghép số '+(g.tile+1)+' chưa mở'}</div><div class="acts"><button class="big" data-c="next">▶ Lượt tiếp theo <kbd>Space</kbd></button></div><div class="hint">Hết lượt của cả 4 bạn (mỗi bạn 2 lượt) hoặc mở hết 9 mảnh: bấm "Lượt tiếp theo" sẽ tự tổng kết.</div>${status}`;primary='next';}
+  if(ph==='g2rv'){q=D.g2q;h+=`<div class="phase">${g.res&&g.res.ok?'✔ Đúng – mở mảnh ghép số '+(g.tile+1):'✕ Chưa đúng – mảnh ghép số '+(g.tile+1)+' chưa mở'}</div><div class="acts"><button class="big" data-c="next">▶ Lượt tiếp theo <kbd>Space</kbd></button></div><div class="hint">Hết lượt của cả 4 bạn (mỗi bạn 2 lượt): bấm "Lượt tiếp theo" sẽ chuyển sang phần hiện chuông đoán hình.</div>${status}`;primary='next';}
   if(ph==='win'){h+=`<div class="phase">${g.winner?'🏆 Nhà vô địch: '+esc(P(g.winner).name)+' ('+((g.sc2||{})[g.winner]||0)+' điểm)':'Kết thúc'}<small>${g.bellWin?'🔔 '+esc(P(g.bellWin).name)+' đoán đúng hình (+30). ':g.audWin?'Khán giả đoán đúng hình. ':g.endReason==='turns'?'Hết lượt chọn mảnh ghép. ':''}Đáp án hình: ${esc(D.imgAnswer)}</small></div>${status}<div class="acts"><button class="big gold" data-c="g2start">↺ Chơi lại Trạm 2</button><button class="big ghost" data-c="results">◀ Về kết quả Trạm 1</button></div>`;}
   else{h+=`<div class="lbl">HÌNH ẢNH (đáp án: <b style="color:#fff">${esc(D.imgAnswer)}</b>)</div><div class="row">${D.images.map(im=>`<button class="sm ${st.img===im.id?'on':''}" data-img="${im.id}">${esc(im.answer)}</button>`).join('')}<button class="sm ${st.img==='custom'?'on':''}" data-c="upload">📁 Ảnh khác…</button></div>
    <div class="lbl">KHÁN GIẢ</div><div class="row"><button class="sm ${g.aud?'on':''}" data-c="aud">👥 ${g.aud?'Tắt mời khán giả':'Mời khán giả đoán hình'}</button>${g.aud?'<button class="sm" style="background:var(--ok)" data-c="audok">✔ Khán giả đoán đúng – mở hình</button>':''}</div>
    <div class="lbl">KẾT THÚC SỚM</div><div class="row"><button class="sm" data-end="">🏁 Kết thúc Trạm 2 – tổng kết theo điểm</button>${g.order.map(id=>`<button class="sm" data-end="${id}">🏆 Chọn ${esc(P(id).name)} vô địch</button>`).join('')}</div>`;}
  }
- $('ctl').innerHTML=h;
+ setH($('ctl'),h);
  // câu hỏi
  if(q){const cnt=[0,0,0,0];Object.values(D.choices||{}).forEach(c=>cnt[c]++);
-  $('qbox').innerHTML=`<div class="q">${esc(q.q)}</div><div class="opts">${q.o.map((o,i)=>`<div class="op ${i===q.a?'key':''}"><b>${LET[i]}</b><span>${esc(o)}</span><span class="c">${cnt[i]}</span></div>`).join('')}</div><div class="note">Đáp án đúng: <b style="color:#7CFFB0">${LET[q.a]}</b> • ${esc(q.note)}</div>`;}
- else $('qbox').innerHTML=`<div class="note">Chưa có câu hỏi đang chạy.</div>`;
+  setH($('qbox'),`<div class="q">${esc(q.q)}</div><div class="opts">${q.o.map((o,i)=>`<div class="op ${i===q.a?'key':''}"><b>${LET[i]}</b><span>${esc(o)}</span><span class="c">${cnt[i]}</span></div>`).join('')}</div><div class="note">Đáp án đúng: <b style="color:#7CFFB0">${LET[q.a]}</b> • ${esc(q.note)}</div>`);}
+ else setH($('qbox'),`<div class="note">Chưa có câu hỏi đang chạy.</div>`);
  // thí sinh
  $('pn').textContent=g?'(điểm Trạm 2)':`(${ps.length})`;
- const scOf=id=>g&&g.order.includes(id)?1e6+((g.sc2||{})[id]||0):(st.sc[id]||0);const ord=[...ps].sort((a,b)=>(scOf(b.pid)-scOf(a.pid))||(a.t-b.t));
- $('pl').innerHTML=ord.map(p=>{let ch='—',cls='';const c=(D.choices||{})[p.pid];
+ const scOf=id=>g&&g.order.includes(id)?1e6+((g.sc2||{})[id]||0):(st.sc[id]||0);const tbOf=id=>(st.tbsc||{})[id]||0;const ord=[...ps].sort((a,b)=>(scOf(b.pid)-scOf(a.pid))||(g?0:tbOf(b.pid)-tbOf(a.pid))||(a.t-b.t));
+ setH($('pl'),ord.map(p=>{let ch='—',cls='';const c=(D.choices||{})[p.pid];
   if(ph==='q'||ph==='g2q'){if(c!=null){ch=LET[c];cls='y';}}
   else if(ph==='rv'){const l=st.last[p.pid];if(l){ch=l.c!=null?LET[l.c]:'—';cls=l.ok?'ok':(l.c!=null||l.star?'no':'');}}
   else if(ph==='g2rv'&&g&&g.res&&g.res.all&&g.res.all[p.pid]){const r=g.res.all[p.pid];ch=r.c!=null?LET[r.c]:'—';cls=r.ok?'ok':(r.c!=null?'no':'');}
   const star=(D.starNow||[]).includes(p.pid)?'⭐':((D.starUsed||[]).includes(p.pid)?'<span style="opacity:.35">★</span>':'');
   const out=g&&!g.order.includes(p.pid);const sc=g&&g.order.includes(p.pid)?((g.sc2||{})[p.pid]||0):(st.sc[p.pid]||0);
-  return `<div class="p ${out?'out':''}">${mascot(p.khoi,42)}<div class="n"><b>${esc(p.name)}</b><span>Lớp ${esc(p.lop)}${g&&(g.bellOut||{})[p.pid]?' • hết quyền đoán':''} ${star}${(st.streak||{})[p.pid]>=3?' 🔥'+st.streak[p.pid]:''}</span></div><div class="ch ${cls}">${ch}</div><div class="s">${sc}</div>${ph==='lobby'?`<button class="x" data-kick="${p.pid}" title="Mời ra">✕</button>`:''}</div>`;}).join('')||'<div class="note">Chưa có thí sinh.</div>';
+  return `<div class="p ${out?'out':''}">${avatar(p,42)}<div class="n"><b>${esc(p.name)}</b><span>Lớp ${esc(p.lop)}${g&&(g.bellOut||{})[p.pid]?' • hết quyền đoán':''} ${star}${(st.streak||{})[p.pid]>=3?' 🔥'+st.streak[p.pid]:''}${!g&&tbOf(p.pid)?' • DP '+tbOf(p.pid):''}</span></div><div class="ch ${cls}">${ch}</div><div class="s">${sc}</div>${ph==='lobby'?`<button class="x" data-kick="${p.pid}" title="Mời ra">✕</button>`:''}</div>`;}).join('')||'<div class="note">Chưa có thí sinh.</div>');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='pb')return;
  if(b.id==='aexit'){cmd('aoff').then(()=>{setTab('A');toast('Đã thoát Ai nhanh tay – màn chiếu về chương trình chính');});return;}
@@ -201,8 +205,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  const c=b.dataset.c;if(!c)return;
  if(c==='reset'&&!confirm('Chơi lại từ đầu, giữ nguyên thí sinh?'))return;
  if(c==='resetAll'&&!confirm('Xóa toàn bộ thí sinh và điểm?'))return;
- if(c==='bellok'&&!confirm('Xác nhận ĐÚNG: mở hình, công bố chiến thắng?'))return;
- if(c==='bellno'&&!confirm('Xác nhận SAI: thí sinh hết quyền đoán hình?'))return;
+ if(c==='bellok'&&!confirm('Xác nhận ĐÚNG: +30, mở hình và tổng kết Trạm 2?'))return;
+ if(c==='bellno'&&!confirm('Xác nhận SAI: thí sinh bị loại khỏi Trạm 2?'))return;
  if(c==='audok'&&!confirm('Khán giả đoán đúng: mở toàn bộ hình?'))return;
  if(c==='tb'){cmd('tb',{pids:[...document.querySelectorAll('.tbck:checked')].map(x=>x.value)});return;}
  if(c==='adv'){const pids=[...document.querySelectorAll('.advck:checked')].map(x=>x.value);if(pids.length!==4&&!confirm('Đang chọn '+pids.length+' bạn (khuyến nghị 4). Tiếp tục?'))return;cmd('adv',{pids});return;}
@@ -212,11 +216,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 document.addEventListener('change',e=>{if(e.target.matches('input[type=checkbox]'))hold=Date.now()+15000;});
 document.addEventListener('focusin',e=>{if(e.target.matches('textarea,#asec'))hold=Date.now()+600000;});
 document.addEventListener('focusout',e=>{if(e.target.matches('textarea,#asec'))hold=Date.now()+1500;});
-addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='b'||e.key==='B'){cmd('board');return;}if((e.key===' '||e.key==='Enter')&&primary){e.preventDefault();cmd(primary);}});
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='b'||e.key==='B'){cmd('board');return;}if((e.key===' '||e.key==='Enter')&&primary){e.preventDefault();if(primary==='tb'){cmd('tb',{pids:[...document.querySelectorAll('.tbck:checked')].map(x=>x.value)});return;}cmd(primary);}});
 function pickImage(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const ans=prompt('Đáp án của bức ảnh này là gì? (chỉ hiện cho ban tổ chức)')||'';
  const im=new Image();im.onload=()=>{const r=Math.min(1,1400/im.width);const cv=document.createElement('canvas');cv.width=im.width*r;cv.height=im.height*r;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);let qq=.85,d=cv.toDataURL('image/jpeg',qq);while(d.length>850000&&qq>.4){qq-=.1;d=cv.toDataURL('image/jpeg',qq);}cmd('upload',{data:d,answer:ans});};im.src=URL.createObjectURL(f);};inp.click();}
 setInterval(()=>{if(!D||!D.aud)return;const a=D.aud.st,tn=$('tn2');if(!tn||a.phase!=='q')return;const left=Math.max(0,a.deadline-API.now());tn.textContent=Math.ceil(left/1000);$('tb2').style.width=(100*left/a.qtime)+'%';},200);
-setInterval(()=>{if(!D)return;const st=D.st;const tn=$('tn');if(!tn)return;const sl=st.phase==='q'&&st.starEnd?st.starEnd-API.now():0;const ob=$('optsb');if(ob)ob.style.display=sl>0?'':'none';
+setInterval(()=>{if(!D)return;const st=D.st;const tn=$('tn');if(!tn)return;const sl=st.phase==='q'&&st.starEnd?st.starEnd-API.now():0;const ob=$('optsb');if(ob)ob.style.display=sl>0?'':'none';if(D.st.phase==='g2bell'&&!D.bell&&D.st.g2&&API.now()>D.st.g2.bellEnd&&!render._over){render._over=1;render(true);}if(D.st.phase!=='g2bell')render._over=0;
  if(sl>0){tn.textContent='⭐'+Math.ceil(sl/1000);$('tb').style.width=(100*sl/(D.startime||8000))+'%';$('tb').style.background='#FFE066';return;}$('tb').style.background='';
  const left=Math.max(0,st.deadline-API.now());const T=D.qtime||15000;tn.textContent=Math.ceil(left/1000);$('tb').style.width=(100*left/T)+'%';},200);
 async function loop(){try{D=await API.get({v:'host'});render();}catch(e){if(/mật khẩu/i.test(e.message)){sessionStorage.removeItem('hssv9_key');location.reload();}}setTimeout(loop,800);}

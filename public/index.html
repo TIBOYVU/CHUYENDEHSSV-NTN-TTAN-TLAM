@@ -48,6 +48,14 @@ main{flex:1;padding:14px 16px 10px;display:flex;flex-direction:column;position:r
 .kh button.on{background:var(--red);border-color:var(--red);color:#fff}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;font:inherit;font-weight:800;font-size:18px;letter-spacing:.05em;padding:16px;border-radius:16px;margin-top:20px;color:#fff;background:linear-gradient(180deg,#E8283F,#A50E24);box-shadow:0 8px 20px rgba(165,14,36,.4),inset 0 -4px 0 rgba(0,0,0,.2)}
 .btn:active{transform:translateY(2px)}.btn:disabled{opacity:.6}
+.cam{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:6px}.cam .ct{font-size:22px;font-weight:800}.cam .cs{font-size:13.5px;opacity:.9;margin-top:4px}
+.cv{position:relative;width:min(78vw,300px);aspect-ratio:1;margin-top:14px;border-radius:50%;overflow:hidden;background:#2a0710;box-shadow:0 0 0 5px #F6C453,0 0 0 10px rgba(255,255,255,.25),0 18px 40px rgba(0,0,0,.45)}
+.cv video,.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cv video{transform:scaleX(-1)}
+.cring{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 3px rgba(255,255,255,.5)}
+.csm{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);white-space:nowrap;background:rgba(0,0,0,.55);color:#FFE066;font-weight:800;font-size:16px;padding:6px 14px;border-radius:99px}
+.ccd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:800;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6)}.ccd.pop{animation:ccdp .8s}@keyframes ccdp{from{transform:scale(1.8);opacity:0}}
+.cfl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.cfl.on{animation:cflash .5s}@keyframes cflash{0%{opacity:1}100%{opacity:0}}
+.cam .btn{width:min(86vw,340px)}.clnk{margin-top:12px;background:none;border:0;color:#fff;opacity:.8;text-decoration:underline;font:inherit;font-size:14px}
 .btn.ghost{background:#f4eef0;color:#6b2a36;box-shadow:none;margin-top:10px}
 .err{color:var(--red);font-size:13.5px;font-weight:700;margin-top:10px;min-height:19px}
 /* thanh thông tin */
@@ -118,6 +126,13 @@ main{flex:1;padding:14px 16px 10px;display:flex;flex-direction:column;position:r
 .rk b{display:block;font-size:24px;font-weight:800}.rk span{font-size:11px;font-weight:700;letter-spacing:.1em;opacity:.85}
 .trophy{font-size:80px;line-height:1;animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
 /* rung chuông */
+.gpic{position:relative;width:100%;aspect-ratio:1.19;border-radius:16px;overflow:hidden;background:#1e0005;box-shadow:0 0 0 3px #fff,0 10px 24px rgba(0,0,0,.4);margin-top:6px}.gpic.sm{width:62%;margin:6px auto 0}
+.gpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.gg{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);gap:2px}
+.gg i{font-style:normal;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff;background:linear-gradient(150deg,#E8283F,#8c0a1c);border-radius:3px}.gpic.sm .gg i{font-size:12px}
+.gg i.o{background:transparent}.gg i.x{background:linear-gradient(150deg,#4a0a12,#200006);color:rgba(255,255,255,.35)}
+.bell.off{filter:grayscale(.7);opacity:.7;animation:none}.bell.go{animation:bgo .5s ease-in-out infinite alternate}@keyframes bgo{to{transform:scale(1.06);box-shadow:0 0 0 8px rgba(255,255,255,.5),0 0 50px rgba(255,220,120,1)}}
+.guess{display:flex;gap:8px;margin-top:12px}.guess input{flex:1;font:inherit;font-size:17px;padding:12px;border-radius:14px;border:2px solid #F6C453}.guess button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:0 18px;background:linear-gradient(180deg,#FFE7A3,#F2B53A);color:#3a2300}
 .bellw{display:flex;flex-direction:column;align-items:center;margin-top:12px}
 .bell{width:min(62vw,230px);aspect-ratio:1;border:0;border-radius:50%;font:inherit;color:#5a2d00;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:radial-gradient(circle at 40% 30%,#FFF8D9,#F6C453 52%,#C2811D);box-shadow:0 0 0 7px rgba(255,255,255,.35),0 0 0 14px rgba(246,196,83,.25),0 18px 40px rgba(0,0,0,.4);animation:bglow 1.6s ease-in-out infinite}
 .bell svg{width:42%;height:auto}
@@ -174,14 +189,16 @@ function joinView(err){
  const go=document.getElementById('go');go.onclick=async()=>{SFX.unlock();go.disabled=true;try{const r=await API.post({act:'join',name:document.getElementById('nm').value,lop:lp.value});ME=r;localStorage.setItem('hssv9_me',JSON.stringify(r));lastKey='';poll(true);}catch(e){document.getElementById('er').textContent=e.message;go.disabled=false;}};
 }
 async function act(b){if(busy)return;busy=true;try{await API.post(Object.assign({pid:ME.pid,tok:ME.tok},b));await poll(true);}catch(e){toast(e.message);}finally{busy=false;}}
-const meBar=me=>`<div class="me">${mascot(me.khoi,42)}<div class="n"><b>${esc(me.name)}</b><span>Lớp ${esc(me.lop)}${me.n>1&&me.rank?' • Hạng '+me.rank+'/'+me.n:''}</span></div><div class="pts"><b>${me.sc}</b><span>ĐIỂM</span></div></div>`;
+const meBar=me=>`<div class="me">${avatar(me,42)}<div class="n"><b>${esc(me.name)}</b><span>Lớp ${esc(me.lop)}${me.n>1&&me.rank?' • Hạng '+me.rank+'/'+me.n:''}</span></div><div class="pts"><b>${me.sc}</b><span>ĐIỂM</span></div></div>`;
 const ring=(lab,small)=>`<div class="qh"><div class="ring" id="rg"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,.2)" stroke-width="10" fill="none"/><circle id="arc" cx="50" cy="50" r="42" stroke="#FFE7A3" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="263.9"/></svg><b id="sec">15</b></div><div class="lab"><small>${small}</small><b>${lab}</b></div></div>`;
 const opts=(q,locked,sel,ok)=>`<div class="opts ${locked?'locked':''}">${q.o.map((o,i)=>`<button class="op ${LET[i]} ${sel===i?'sel':''}" data-c="${i}"><i>${LET[i]}</i><span>${esc(o)}</span></button>`).join('')}</div>`;
 function render(v){
  const me=v.me,ph=v.phase,g=v.g2;let h='';
+ if(CAM.on&&ph!=='lobby'&&ph!=='intro'){camStop();CAM.on=false;CAM.want=false;}
+ if((ph==='lobby'||ph==='intro')&&(CAM.want||(!me.av&&!localStorage.getItem('hssv9_avskip_'+ME.pid)))){camView();return;}
  if(ph==='lobby'||ph==='intro'){
-  h=meBar(me)+`<div class="cen"><div class="pulse">${CLOCK}</div><div class="big">${ph==='intro'?'Chuẩn bị bắt đầu!':'Đã vào phòng thi!'}</div><div class="muted">Chờ ban tổ chức bắt đầu. Giữ điện thoại mở trang này, không tắt màn hình.</div>
-  <div class="rules"><div class="rule"><i class="g">+10</i><span>Trả lời đúng trong 15 giây</span></div><div class="rule"><i style="background:rgba(255,255,255,.25)">0</i><span>Trả lời sai không bị trừ điểm</span></div><div class="rule"><i class="y">★ +20</i><span>Ngôi sao hy vọng (1 lần, bật <b>trước khi</b> hiện đáp án): đúng +20, sai <b>−10</b></span></div></div></div>`;
+  h=meBar(me)+`<div class="cen"><div class="pulse">${CLOCK}</div><div class="big">${ph==='intro'?'Chuẩn bị bắt đầu!':'Đã vào phòng thi!'}</div><div class="muted">Chờ ban tổ chức bắt đầu. Giữ điện thoại mở trang này, không tắt màn hình.</div><button class="btn ghost" id="reshot" style="margin:10px auto 4px;width:auto;padding:10px 18px">📸 ${me.av?'Chụp lại ảnh đại diện':'Chụp ảnh đại diện'}</button>
+  <div class="rules"><div class="rule"><i class="g">+10</i><span>Trả lời đúng trong 15 giây</span></div><div class="rule"><i style="background:rgba(255,255,255,.25)">0</i><span>Trả lời sai không bị trừ điểm</span></div><div class="rule"><i class="y">★ +20</i><span>Ngôi sao hy vọng (1 lần, bật <b>trước khi</b> hiện câu hỏi): đúng +20, sai <b>−10</b></span></div></div></div>`;
  }
  else if((ph==='q'||ph==='rv')&&v.q&&!v.q.inPlay){h=meBar(me)+`<div class="cen"><div class="pulse">${CLOCK}</div><div class="big">Câu hỏi dự phòng</div><div class="muted">Câu này dành cho các bạn đang bằng điểm. Em cùng theo dõi trên màn hình nhé.</div></div>`;}
  else if(ph==='q'){
@@ -208,12 +225,20 @@ function render(v){
   else if(g.elim){h=meBar(me2)+`<div class="cen"><div class="trophy">🙌</div><div class="big">Em đã bị loại khỏi Trạm 2</div><div class="muted">Em đoán hình chưa đúng nên dừng chân tại đây. Điểm Trạm 2: <b>${g.sc2}</b>. Cảm ơn em đã thi đấu hết mình, cùng cổ vũ các bạn nhé!</div></div>`;}
   else if(!g.fin){h=meBar(me)+`<div class="cen"><div class="pulse">${BELL.replace('#5a2d00','#FFE7A3')}</div><div class="big">Đi tìm hình ảnh bí mật</div><div class="muted">4 bạn điểm cao nhất đang thi Trạm 2. Em cùng theo dõi và cổ vũ trên màn hình nhé!</div></div>`;}
   else{
-   let body='',bellCls='';
-   if(g.bell)body=`<div class="cen"><div class="pulse">${BELL.replace('#5a2d00','#FFE7A3')}</div><div class="big">${g.bell.mine?'Em đã bấm chuông!':esc(g.bell.name)+' đang bấm chuông'}</div><div class="muted">Chờ ban tổ chức xác nhận đáp án…</div></div>`;
-   else if(ph==='g2q'){const locked=v.myAns!=null;body=ring(`Mảnh ghép số ${v.q.tile}`,g.isTurn?'LƯỢT CỦA EM • ĐÚNG +20':'TRẢ LỜI CÙNG • ĐÚNG +10')+`<div class="qt">${esc(v.q.text)}</div>${opts(v.q,locked,v.myAns)}${locked?`<div class="wait">Đã chọn <b>${LET[v.myAns]}</b> • chờ công bố…</div>`:''}`;bellCls='sm';}
-   else if(ph==='g2rv'&&g.mine){const m=g.mine;body=`<div class="cen"><div class="res ${m.ok?'ok':'no'}" style="${m.ok?'':'background:linear-gradient(160deg,#8a5a62,#4a1a24)'}"><div class="h">${m.ok?'CHÍNH XÁC':(m.c==null?'KHÔNG KỊP CHỌN':'CHƯA ĐÚNG')}</div><div class="d">${m.d?'+'+m.d:'0'}</div><div class="a">${g.res.ok?'Mảnh ghép số '+(v.q?v.q.tile:'')+' đã được mở. Nhìn kỹ nhé!':'Mảnh ghép chưa được mở.'}</div></div></div>`;}
-   else body=`<div class="cen" style="flex:0;padding-top:4px"><div class="big" style="font-size:24px">${g.isTurn?'Đến lượt em chọn mảnh ghép!':'Chờ câu hỏi tiếp theo'}</div><div class="muted">${g.isTurn?'Nói to số mảnh ghép em chọn (1 – 9).':'Mỗi câu hỏi các bạn đều trả lời.'} Em còn <b>${g.picksLeft}</b> lượt chọn mảnh ghép.<br>Bấm chuông đoán hình: đúng <b>+30</b> và dừng trò chơi, sai bị loại.</div></div>`;
-   h=(ph==='g2q'&&!g.bell?'':meBar(me2))+body+(g.canBell?`<div class="bellw"><button class="bell ${bellCls}" id="bell" ${g.bell?'disabled':''}>${BELL}<b>BẤM CHUÔNG<br>ĐOÁN HÌNH</b></button></div>`:`<div class="wait" style="margin-top:14px">Em đã bị loại khỏi Trạm 2.</div>`);
+   let body='';const now=API.now();
+   const pic=small=>g.img?`<div class="gpic ${small?'sm':''}"><img src="${g.img}" alt=""><div class="gg">${(g.tiles||[]).map((t,k)=>`<i class="${t==='o'?'o':t==='x'?'x':''}">${t==='o'?'':k+1}</i>`).join('')}</div></div>`:'';
+   if(ph==='g2bell'){
+    if(g.bell){body=pic(true)+(g.bell.mine?`<div class="cen" style="flex:0"><div class="big">Em giành quyền đoán hình!</div><div class="muted">Nói to đáp án, hoặc nhập vào ô dưới rồi bấm Gửi.</div></div>
+      <div class="guess"><input id="gtx" maxlength="120" placeholder="Hình ảnh bí mật là…" value="${esc(g.bell.text||'')}"><button id="gsend">Gửi</button></div>`:`<div class="cen" style="flex:0"><div class="big">${esc(g.bell.name)} giành quyền đoán hình</div><div class="muted">Chờ ban tổ chức xác nhận…</div></div>`);}
+    else if(now<g.bellStart){body=pic(true)+`<div class="bellw"><button class="bell off" disabled>${BELL}<b>CHUẨN BỊ<br><span id="bcd">…</span></b></button></div>`;}
+    else if(now<=g.bellEnd&&g.canBell){body=pic(true)+`<div class="bellw"><button class="bell go" id="bell">${BELL}<b>BẤM CHUÔNG!<br><span id="bcd">1</span></b></button></div>`;}
+    else body=pic(false)+`<div class="cen" style="flex:0"><div class="big" style="font-size:22px">Hết thời gian bấm chuông</div><div class="muted">Chờ ban tổ chức.</div></div>`;
+   }
+   else if(ph==='g2wait')body=pic(false)+`<div class="cen" style="flex:0;padding-top:6px"><div class="big" style="font-size:22px">Sắp đến phần đoán hình!</div><div class="muted">Nhìn kỹ hình trên. Khi chuông hiện, ai bấm nhanh nhất được quyền đoán: đúng <b>+30</b>, sai bị loại.</div></div>`;
+   else if(ph==='g2q'){const locked=v.myAns!=null;body=ring(`Mảnh ghép số ${v.q.tile}`,g.isTurn?'LƯỢT CỦA EM • ĐÚNG +20':'TRẢ LỜI CÙNG • ĐÚNG +10')+`<div class="qt">${esc(v.q.text)}</div>${opts(v.q,locked,v.myAns)}${locked?`<div class="wait">Đã chọn <b>${LET[v.myAns]}</b> • chờ công bố…</div>`:''}`;}
+   else if(ph==='g2rv'&&g.mine){const m=g.mine;body=pic(true)+`<div class="cen" style="flex:0"><div class="res ${m.ok?'ok':'no'}" style="${m.ok?'':'background:linear-gradient(160deg,#8a5a62,#4a1a24)'}"><div class="h">${m.ok?'CHÍNH XÁC':(m.c==null?'KHÔNG KỊP CHỌN':'CHƯA ĐÚNG')}</div><div class="d">${m.d?'+'+m.d:'0'}</div><div class="a">${g.res.ok?'Mảnh ghép số '+(v.q?v.q.tile:'')+' đã được mở.':'Mảnh ghép chưa được mở.'}</div></div></div>`;}
+   else body=pic(false)+`<div class="cen" style="flex:0;padding-top:6px"><div class="big" style="font-size:22px">${g.isTurn?'Đến lượt em chọn mảnh ghép!':'Chờ câu hỏi tiếp theo'}</div><div class="muted">${g.isTurn?'Nói to số mảnh ghép em chọn (1 – 15).':'Mỗi câu hỏi các bạn đều trả lời.'} Em còn <b>${g.picksLeft}</b> lượt chọn.<br>Chơi hết lượt sẽ đến phần bấm chuông đoán hình.</div></div>`;
+   h=(ph==='g2q'?'':meBar(me2))+body;
   }
  }
  else h=meBar(me)+`<div class="cen"><div class="muted">Đang chờ…</div></div>`;
@@ -221,12 +246,39 @@ function render(v){
  app.innerHTML=`<div class="${vk!==lastView?'fx':''}" style="display:flex;flex-direction:column;flex:1">${h}</div>`;lastView=vk;
  app.querySelectorAll('.opts:not(.locked) .op').forEach(b=>b.onclick=()=>{SFX.pop();vib(35);act({act:'answer',c:+b.dataset.c});});
  const st=document.getElementById('st');if(st&&!me.starUsed&&!v.starHere)st.onclick=()=>{SFX.star();vib([30,40,30]);act({act:'star'});};
- const bl=document.getElementById('bell');if(bl)bl.onclick=()=>{vib(50);document.getElementById('bm').classList.add('show');document.getElementById('be').textContent='';setTimeout(()=>document.getElementById('bt').focus(),60);};
+ const rs=document.getElementById('reshot');if(rs)rs.onclick=()=>{CAM.want=true;render(V);};
+ const bl=document.getElementById('bell');if(bl)bl.onclick=async()=>{bl.disabled=true;vib(60);try{await API.post({act:'bell',pid:ME.pid,tok:ME.tok});SFX.bell();vib([80,60,80]);}catch(e){toast(e.message);}poll(true);};
+ const gs=document.getElementById('gsend');if(gs)gs.onclick=async()=>{const t=document.getElementById('gtx').value.trim();if(!t)return;try{await API.post({act:'bellans',pid:ME.pid,tok:ME.tok,text:t});gs.textContent='Đã gửi ✓';}catch(e){toast(e.message);}};
  tickTimer();
 }
 document.getElementById('bc').onclick=()=>document.getElementById('bm').classList.remove('show');
 document.getElementById('bs').onclick=async()=>{const t=document.getElementById('bt').value.trim();if(!t){document.getElementById('be').textContent='Hãy nhập đáp án.';return;}
  try{await API.post({act:'bell',pid:ME.pid,tok:ME.tok,text:t});SFX.bell();vib([80,60,80]);document.getElementById('bm').classList.remove('show');document.getElementById('bt').value='';poll(true);}catch(e){document.getElementById('be').textContent=e.message;}};
+
+// ===== Chụp ảnh đại diện =====
+const CAM={on:false,want:false,stream:null,shot:null};
+const SMILE=['Cười lên nào! 😄','Tươi hơn chút nữa! 😁','Thật tự tin nhé! ✌️','Nhìn vào máy nào! 📸'];
+function camStop(){if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null;}}
+function camDone(){camStop();CAM.on=false;CAM.want=false;CAM.shot=null;lastKey='';poll(true);}
+function camView(){CAM.on=true;const app=document.getElementById('app');
+ app.innerHTML=`<div class="fx" style="display:flex;flex-direction:column;flex:1"><div class="cam"><div class="ct">📸 Ảnh đại diện của em</div><div class="cs">Ảnh sẽ hiện trên màn hình lớn cùng tên em.</div>
+  <div class="cv" id="cvw"><video id="cv" playsinline autoplay muted></video><img id="cimg" alt="" style="display:none"><div class="cring"></div><div class="csm" id="csm">${SMILE[0]}</div><div class="ccd" id="ccd"></div><div class="cfl" id="cfl"></div></div>
+  <div id="cbt"></div><input type="file" id="cfi" accept="image/*" capture="user" style="display:none"></div></div>`;
+ let si=0;const tm=setInterval(()=>{const e=document.getElementById('csm');if(!e){clearInterval(tm);return;}si=(si+1)%SMILE.length;e.textContent=SMILE[si];},1800);
+ const btns=(mode)=>{document.getElementById('cbt').innerHTML=mode==='shot'?`<button class="btn" id="cuse">✔ Dùng ảnh này</button><button class="btn ghost" id="cre">↺ Chụp lại</button>`
+   :`<button class="btn" id="csnap" ${mode==='nocam'?'style="display:none"':''}>📸 Chụp (đếm 3 giây)</button><button class="btn ghost" id="cfile">🖼 ${mode==='nocam'?'Mở máy ảnh / chọn ảnh':'Chọn ảnh có sẵn'}</button><button class="clnk" id="cskip">Bỏ qua, dùng linh vật</button>`;
+  const q=id=>document.getElementById(id);
+  if(q('csnap'))q('csnap').onclick=snap;if(q('cfile'))q('cfile').onclick=()=>q('cfi').click();
+  if(q('cskip'))q('cskip').onclick=()=>{localStorage.setItem('hssv9_avskip_'+ME.pid,'1');camDone();};
+  if(q('cre'))q('cre').onclick=()=>{CAM.shot=null;q('cimg').style.display='none';q('cv').style.display='';q('csm').style.display='';btns(CAM.stream?'cam':'nocam');};
+  if(q('cuse'))q('cuse').onclick=async()=>{q('cuse').disabled=true;q('cuse').textContent='Đang tải lên…';try{await API.post({act:'avatar',pid:ME.pid,tok:ME.tok,data:CAM.shot});SFX.correct&&SFX.correct();toast('Đã lưu ảnh đại diện!');camDone();}catch(e){toast(e.message);q('cuse').disabled=false;q('cuse').textContent='✔ Dùng ảnh này';}};};
+ const show=(data)=>{CAM.shot=data;const im=document.getElementById('cimg');im.src=data;im.style.display='';document.getElementById('cv').style.display='none';document.getElementById('csm').style.display='none';btns('shot');};
+ const crop=(src,w,h,mirror)=>{const c=document.createElement('canvas');c.width=c.height=320;const x=c.getContext('2d');const m=Math.min(w,h);if(mirror){x.translate(320,0);x.scale(-1,1);}x.drawImage(src,(w-m)/2,(h-m)/2,m,m,0,0,320,320);return c.toDataURL('image/jpeg',.82);};
+ function snap(){const v=document.getElementById('cv');if(!v||!v.videoWidth)return;const b=document.getElementById('csnap');b.disabled=true;let n=3;const cd=document.getElementById('ccd');document.getElementById('csm').textContent='Cười thật tươi nào! 😁';
+  const step=()=>{if(n>0){cd.textContent=n;cd.classList.remove('pop');void cd.offsetWidth;cd.classList.add('pop');SFX.tick&&SFX.tick();n--;setTimeout(step,900);}else{cd.textContent='';const f=document.getElementById('cfl');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');vib(40);show(crop(v,v.videoWidth,v.videoHeight,true));b.disabled=false;}};step();}
+ document.getElementById('cfi').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>show(crop(im,im.naturalWidth,im.naturalHeight,false));im.src=URL.createObjectURL(f);};
+ if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){btns('cam');navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:640}},audio:false}).then(st=>{if(!CAM.on){st.getTracks().forEach(t=>t.stop());return;}CAM.stream=st;const v=document.getElementById('cv');v.srcObject=st;v.play().catch(()=>{});}).catch(()=>{btns('nocam');document.getElementById('csm').textContent='Không mở được camera, hãy chọn ảnh 📷';});}
+ else btns('nocam');}
 let lastSec=-1;
 function tickTimer(){const rg=document.getElementById('rg');if(!rg||!V||!V.q||!V.q.deadline)return;
  if(V.phase==='q'&&V.q.starEnd){const sl=V.q.starEnd-API.now();if(sl>0){const ss=Math.ceil(sl/1000);document.getElementById('sec').textContent=ss;document.getElementById('arc').style.strokeDashoffset=263.9*(1-sl/(V.startime||8000));rg.classList.add('stm');const w=document.getElementById('swl');if(w)w.textContent=ss;return;}
@@ -235,6 +287,9 @@ function tickTimer(){const rg=document.getElementById('rg');if(!rg||!V||!V.q||!V
  document.getElementById('sec').textContent=s;document.getElementById('arc').style.strokeDashoffset=263.9*(1-left/T);rg.classList.toggle('warn',s<=5);
  if(s!==lastSec){if(s<=3&&s>0&&V.myAns==null)vib(25);lastSec=s;}}
 setInterval(tickTimer,200);
+let bst='';setInterval(()=>{if(!V||V.phase!=='g2bell'||!V.g2){bst='';return;}const g=V.g2,now=API.now();const k=g.bell?'held':now<g.bellStart?'pre':now<=g.bellEnd?'on':'over';
+ if(k!==bst){const first=!bst;bst=k;if(!first||k!=='pre'){render(V);}if(k==='on'){vib(120);}}
+ const d=document.getElementById('bcd');if(d){if(k==='pre')d.textContent=Math.max(1,Math.ceil((g.bellStart-now)/500));else if(k==='on')d.textContent=Math.min(5,Math.floor((now-g.bellStart)/1000)+1)+' / 5';}},80);
 async function poll(force){
  clearTimeout(pollT);
  if(!ME){joinView();return;}
@@ -244,7 +299,7 @@ async function poll(force){
   const k=JSON.stringify([v.phase,v.me,v.q&&[v.q.n,v.q.tile,v.q.set,v.q.inPlay,v.q.starEnd],v.myAns,v.starHere,v.last,v.g2,v.tie,v.adv]);
   if(force||k!==lastKey){
    if(V&&V.phase==='q'&&v.phase==='rv'&&v.last){v.last.ok?SFX.correct():SFX.wrong();vib(v.last.ok?[60,60,60]:220);}
-   lastKey=k;V=v;if(!document.getElementById('bm').classList.contains('show'))render(v);
+   lastKey=k;V=v;if(!document.getElementById('bm').classList.contains('show')&&!(CAM.on&&(v.phase==='lobby'||v.phase==='intro')))render(v);
   }else V=v;
  }catch(e){document.getElementById('off').style.display='block';}
  pollT=setTimeout(poll,1000);
