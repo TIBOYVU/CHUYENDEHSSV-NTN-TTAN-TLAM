@@ -11,7 +11,7 @@ const QTIME = +process.env.HSSV_QTIME || 15000;               // 15 giây mỗi 
 const STARTIME = +process.env.HSSV_STARTIME || 8000;          // 8 giây chọn ngôi sao hy vọng TRƯỚC khi hiện đáp án
 const GRACE = 1200;                // chấp nhận đáp án trễ do mạng (ms)
 const AUTO_GAP = +process.env.HSSV_GAP || 6000;             // tự sang câu sau khi công bố đáp án (ms)
-const MAXP = 6;
+const MAXP = 7;                 // 7 thí sinh: mỗi khối 6, 7, 8, 9, 10, 11, 12 một bạn
 const TOP = 4;
 const TTL = 60 * 60 * 12;          // dữ liệu tự xóa sau 12 giờ
 
@@ -169,7 +169,7 @@ function makeEngine(store) {
   }
 
   // ---------- views ----------
-  function pubPlayers(players) { return Object.entries(players).map(([id, p]) => ({ pid: id, name: p.name, lop: p.lop, khoi: p.khoi, t: p.t })).sort((a, b) => a.t - b.t); }
+  function pubPlayers(players) { return Object.entries(players).map(([id, p]) => ({ pid: id, name: p.name, lop: p.lop, khoi: p.khoi, t: p.t })).sort((a, b) => (a.khoi - b.khoi) || (a.t - b.t)); }
 
   async function hostView() {
     let st = await getState();
@@ -246,7 +246,9 @@ function makeEngine(store) {
     const st = await getState();
     if (st.phase !== 'lobby') throw new Error('Trò chơi đã bắt đầu, không thể vào thêm.');
     const r = await store.run([['HGETALL', K.pl]]); const pm = hmap(r[0]);
-    if (Object.keys(pm).length >= MAXP) throw new Error('Đã đủ 6 thí sinh.');
+    if (Object.keys(pm).length >= MAXP) throw new Error('Đã đủ 7 thí sinh.');
+    const k = khoiOf(L); const dup = Object.values(pm).map(x => J(x)).find(p => p && p.khoi === k);
+    if (dup) throw new Error(`Khối ${k} đã có thí sinh ${dup.name} (${dup.lop}). Mỗi khối chỉ 1 bạn, hãy kiểm tra lại lớp.`);
     const id = rid(5), t2 = rid(8);
     await store.run([['HSET', K.pl, id, JSON.stringify({ name, lop: L, khoi: khoiOf(L), tok: t2, t: Date.now() })], ['EXPIRE', K.pl, TTL]]);
     return { pid: id, tok: t2 };

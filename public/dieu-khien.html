@@ -138,7 +138,7 @@ function render(force){
  const st=D.st,ph=st.phase,g=st.g2,ps=D.players;$('chip').textContent=PH[ph]||ph;$('mus').textContent=st.music===false?'🔇 Nhạc: TẮT':'🎵 Nhạc: BẬT';$('brd').textContent=st.board?'📊 Bảng xếp hạng: ĐANG HIỆN':'📊 Hiện bảng xếp hạng';$('brd').classList.toggle('on',!!st.board);
  let h='',q=null;primary=null;
  const boardBtn=`<button class="big ghost ${st.board?'on':''}" data-c="board">📊 ${st.board?'Ẩn bảng xếp hạng':'Hiện bảng xếp hạng (toàn màn hình)'}</button>`;
- if(ph==='lobby'){h=`<div class="phase">Sảnh chờ<small>${ps.length}/6 thí sinh đã vào. Phát phiếu QR cho thí sinh quét.</small></div><div class="acts">
+ if(ph==='lobby'){h=`<div class="phase">Sảnh chờ<small>${ps.length}/7 thí sinh đã vào (mỗi khối 6–12 một bạn). Phát phiếu QR cho thí sinh quét.</small></div><div class="acts">
    <button class="big gold" data-c="intro" ${ps.length?'':'disabled'}>🎤 Ra mắt thí sinh</button><button class="big" data-c="start" ${ps.length?'':'disabled'}>▶ Bắt đầu câu 1 <kbd>Space</kbd></button></div>`;primary='start';}
  else if(ph==='intro'){h=`<div class="phase">Đang ra mắt thí sinh<small>Màn chiếu gọi lần lượt từng bạn, khoảng 3 giây mỗi bạn.</small></div><div class="acts"><button class="big" data-c="start">▶ Bắt đầu câu 1 <kbd>Space</kbd></button></div>`;primary='start';}
  else if(ph==='q'||ph==='rv'){q=D.q;const tb=st.set==='tb',n=st.qi+1,tot=tb?D.tbTotal:D.total;const nIn=tb?st.tbp.length:ps.length;

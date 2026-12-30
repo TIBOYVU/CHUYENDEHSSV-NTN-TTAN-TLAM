@@ -8,11 +8,11 @@ Thiết kế – vận hành: Vũ Nguyễn Tùng Lâm (11A4)
 
 | Trang | Ai dùng | Ghi chú |
 |---|---|---|
-| `/` | Thí sinh (quét QR) | Nhập họ tên và lớp (khối 6 đến 12). Tối đa 6 bạn. |
+| `/` | Thí sinh (quét QR) | Nhập họ tên và lớp. **7 thí sinh, mỗi khối 6, 7, 8, 9, 10, 11, 12 một bạn** (khối đã có người thì hệ thống chặn). |
 | `/bang.html` | Máy chiếu | Chỉ hiển thị, không có nút điều khiển. Nhập mật khẩu BTC, phím F để toàn màn hình. |
 | `/dieu-khien.html` | Kỹ thuật | Bảng điều khiển: mọi thao tác bấm ở đây (laptop thứ hai, máy tính bảng hoặc điện thoại). Phím Space bấm nút chính. |
 | `/khan-gia.html` | Khán giả (quét QR trên màn chiếu) | Trò chơi Ai nhanh tay cho khán giả, khoảng 200 người. |
-| `/in-qr.html` | In phiếu QR | 6 phiếu đánh số trên 1 trang A4, hoặc 1 phiếu lớn. Màn chiếu không hiện QR. |
+| `/in-qr.html` | In phiếu QR | 8 phiếu trên 1 trang A4 (ghi khối 6 → 12 và 1 phiếu dự phòng), hoặc 1 phiếu lớn. Màn chiếu không hiện QR. |
 
 Mật khẩu ban tổ chức mặc định: `091950`. Nên đổi bằng biến môi trường `HSSV_KEY` trên Vercel.
 
