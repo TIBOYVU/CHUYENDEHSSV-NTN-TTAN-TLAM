@@ -154,7 +154,7 @@ function makeEngine(store) {
     const g = st.g2; const { ans } = await loadAll(st);
     const cur = g.order[g.turn]; const q = qOf(g.qset, g.qi); const a = ans[cur];
     const ok = g.alive[cur] && a && a.c === q.a;
-    g.tiles[g.tile] = ok ? 'o' : 'x';
+    g.tiles[g.tile] = 'o'; // đúng hay sai đều mở mảnh ghép (chỉ khác điểm)
     // Trạm 2: người được chọn đúng +20; 3 bạn còn lại trả lời cùng, đúng +10; sai không trừ điểm.
     g.sc2 = g.sc2 || {}; const all = {};
     for (const id of g.order) { if (!g.alive[id]) continue; const x = ans[id]; const k = x && x.c === q.a; const d = k ? (id === cur ? 20 : 10) : 0; g.sc2[id] = (g.sc2[id] || 0) + d; all[id] = { c: x ? x.c : null, ok: !!k, d }; }

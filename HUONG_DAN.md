@@ -60,7 +60,7 @@ Màn hình in ra địa chỉ dạng `http://192.168.x.x:8080/`. Mở `http://lo
 **Trạm 2 – Đi tìm hình ảnh bí mật**
 - 4 bạn điểm cao nhất Trạm 1, chơi theo thứ tự khối thấp đến cao, điểm Trạm 2 tính từ 0.
 - Hình bí mật chia **15 mảnh ghép** (5 × 3). Thí sinh Trạm 2 thấy hình và các mảnh đã mở ngay trên điện thoại. Mỗi bạn có **2 lượt** chọn mảnh ghép (4 bạn = 8 lượt). Đến lượt ai, bạn đó nói số mảnh ghép (1–15), kỹ thuật bấm số đó. Câu hỏi lấy lần lượt từ bộ 21 câu. Các bạn chưa bị loại cùng trả lời trên điện thoại (15 giây).
-- Kỹ thuật bấm **Đưa ra kết quả**: người được chọn đúng **+20** và mở mảnh ghép; các bạn còn lại đúng **+10**; sai không trừ điểm. Người được chọn sai thì mảnh ghép chưa mở.
+- Kỹ thuật bấm **Đưa ra kết quả**: mảnh ghép được chọn **luôn được mở** dù trả lời đúng hay sai. Người được chọn đúng **+20**; các bạn còn lại đúng **+10**; sai không trừ điểm.
 - **Phần đoán hình:** chơi xong 8 lượt, kỹ thuật bấm **🔔 HIỆN CHUÔNG**. Màn chiếu đếm "Chuẩn bị 3–2–1" rồi đếm 1 → 5 giây; chuông hiện cùng lúc trên điện thoại các bạn còn quyền. Ai bấm nhanh nhất giành quyền đoán (nói to hoặc gõ đáp án trên điện thoại). Kỹ thuật bấm **Đúng** (bạn đó **+30**, dừng, màn chiếu hiện "Xin chúc mừng bạn … đã đoán được hình ảnh bí mật", rồi vinh danh kèm bảng xếp hạng Trạm 2) hoặc **Sai** (bạn đó **bị loại**; kỹ thuật bấm hiện chuông lần nữa cho các bạn còn lại). Hết 5 giây không ai bấm thì hiện chuông lại hoặc kết thúc.
 - Không ai đoán được: kỹ thuật bấm "Kết thúc Trạm 2 – tổng kết theo điểm".
 - **Nhà vô địch** là bạn có điểm Trạm 2 cao nhất trong các bạn chưa bị loại. Bằng điểm: ưu tiên bạn đoán đúng hình, rồi điểm Trạm 1. Kỹ thuật có thể kết thúc sớm bằng nút "Kết thúc Trạm 2 – tổng kết theo điểm".
